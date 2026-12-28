@@ -84,7 +84,7 @@ flowchart TB
 
 | From | To | Request | What is sent |
 | --- | --- | --- | --- |
-| Any of our pages | Our server | `GET /`, `/vendors/{vendor}`, `/admin` | Nothing; gets the page |
+| Any of our pages | Our server | `GET /`, `/admin` | Nothing; gets the page |
 | Chat panel | Our server | `GET /api/chat/suggestions` | Nothing; gets example sentences |
 | Chat panel | Our server | `POST /api/chat` | User ID, conversation ID and message; gets a reply, with an offer if one matches |
 | Vendor page | Our server | `GET /api/site-rules` | Nothing; gets the sites where offers appear |
