@@ -90,7 +90,12 @@ class Offer(_Model):
         for vendor in self.show_on.sites.vendors:
             self._check_names(f"vendor {vendor.domain}", set(vendor.fields))
 
-        placeholders = {name for _, name, _, _ in Formatter().parse(self.card.title) if name is not None}
+        placeholders = set()
+        for _, placeholder, format_spec, conversion in Formatter().parse(self.card.title):
+            if format_spec or conversion:
+                raise ValueError("card title: write placeholders as {name}, with nothing after the name")
+            if placeholder is not None:
+                placeholders.add(placeholder)
         self._check_names("card title", placeholders)
         return self
 

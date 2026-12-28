@@ -45,6 +45,8 @@ def sentence_details(offer: Any) -> Any:
         (lambda o: o["show_on"]["sites"]["vendors"][0].update(domain="https://a.example"), "domain"),
         (lambda o: o["card"].update(title="Hotels in {city}"), "unknown details: city"),
         (lambda o: o["card"].update(title="Hotels in {dest"), "title|expected '}'"),
+        (lambda o: o["card"].update(title="Hotels in {dest:d}"), "nothing after the name"),
+        (lambda o: o["card"].update(title="Hotels in {dest!r}"), "nothing after the name"),
     ],
 )
 def test_mistakes_are_rejected(
@@ -67,7 +69,7 @@ def test_offer_ids_must_be_unique(offers_file: Path, tmp_path: Path) -> None:
         load_offers_file(changed)
 
 
-@pytest.mark.parametrize("content", [b"", b"offers: [", b"\xff\xfe"])
+@pytest.mark.parametrize("content", [b"", b"offers: [", b"\xff\xfe", b"day: 2027-02-30"])
 def test_unreadable_content(tmp_path: Path, content: bytes) -> None:
     broken = tmp_path / "offers.yaml"
     broken.write_bytes(content)

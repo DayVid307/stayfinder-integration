@@ -27,13 +27,20 @@ class InvalidSignature(Exception):
 
 
 class Partner(ABC):
+    # The details build_link() needs, all of them required.
+    detail_names: frozenset[str]
+
     @abstractmethod
     def build_link(self, details: Details, subid: str) -> str:
         """Return the partner URL. `details` must have passed validate()."""
 
     @abstractmethod
     def validate(self, details: Details) -> dict[str, str]:
-        """Return a problem for each missing or unusable detail, by name. Empty means valid."""
+        """Return a problem for each missing, unusable or unknown detail, by name. Empty means valid.
+
+        Accepts any text and never raises. Problems are fixed sentences that never repeat
+        the submitted value, so they are safe to show and log.
+        """
 
     @abstractmethod
     def read_notification(self, query: Mapping[str, str]) -> Notification:
