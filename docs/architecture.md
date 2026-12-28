@@ -1,0 +1,145 @@
+# Architecture and contracts
+
+The contract between tasks. Builders may choose anything not written here. Changing something written here needs the coordinator's approval first.
+
+## Layout
+
+```
+backend/
+  app/                  our product's backend (port 3000)
+    main.py             starts both servers in one process
+    settings.py         environment variables
+    db.py               SQLite connection and schema
+    offers/             offer models, config loading, matching, limits, routes
+    partners/           partner interface, one module per partner, click and notification routes
+    admin/              data for the admin page
+    test_tools/         test-only: relays re-send and custom notifications to the fake
+  fake_stayfinder/      the fake partner (port 4000); own storage, no imports from app
+  tests/
+frontend/               plain TypeScript, built into static files served on port 3000
+config/offers.yaml      offer rules, edited by the product team
+docs/
+```
+
+Python 3.12, FastAPI, pytest, ruff. TypeScript bundled with esbuild, type-checked with `tsc`, tested with vitest.
+
+Both servers share one event loop. HTTP calls between them must be async, and must not run while a database write is open.
+
+## Pages
+
+| Address | Page |
+| --- | --- |
+| `:3000/` | Chat panel, with links to the vendor pages and admin |
+| `:3000/vendors/staybook`, `/agodo`, `/tripnest` | Sample vendor pages |
+| `:3000/admin` | Data and StayFinder controls |
+| `:4000/search` | Fake StayFinder |
+
+## Our API (port 3000)
+
+| Route | Purpose |
+| --- | --- |
+| `GET /healthz` | 200 when ready |
+| `GET /api/chat/suggestions` | `{sentences: string[]}` from enabled chat offers |
+| `POST /api/chat` | `{user_id, conversation_id, message}` → `{reply, offer: Card or null}` |
+| `GET /api/site-rules` | `{offers: [{offer_id, priority, vendors: [{domain, fields}]}]}`, enabled site offers only |
+| `POST /api/offers/site` | `{user_id, conversation_id, offer_id, domain, details}` → `{offer: Card or null}` |
+| `GET /go/{shown_id}?<detail>=<value>` | Validates, saves a click, replies 302 to the partner |
+| `GET /partners/{partner}/notification` | Receives booking notifications |
+| `GET /api/admin/overview` | `{performance, clicks, bookings}` |
+| `GET /api/test-tools/notifications` | Notifications the fake has sent |
+| `POST /api/test-tools/notifications` | Send one with custom values |
+| `POST /api/test-tools/notifications/{id}/resend` | Send one again |
+
+`Card`:
+
+```json
+{
+  "shown_id": "…", "offer_id": "stayfinder-hotels",
+  "title": "Hotels in Rome", "button": "Compare on StayFinder",
+  "details": [{"name": "dest", "label": "City", "type": "text", "required": true, "value": "Rome"}]
+}
+```
+
+- `value` is `null` when missing. The card asks for it and enables the button only when required details are filled.
+- If a title placeholder has no value, use "your " plus the lowercase label: "Hotels in your city".
+- The button is a normal link to `/go/{shown_id}` that opens a new tab, with every detail in the query string.
+
+## Offer behavior
+
+- **Chat matching** ignores case, surrounding spaces and repeated spaces. It sits behind one function, so an AI can replace it.
+- **Domain matching:** the host equals the listed domain or is a subdomain of it. `notstaybook.example` does not match `staybook.example`.
+- **Site privacy:** the browser sends the matched domain and mapped details, never the full address. The backend checks the domain again against the current rules.
+- **Several matches:** the highest `priority` that passes its limits wins.
+- **`share_of_users`:** a stable hash of offer ID and user ID, so a user's answer doesn't change between requests.
+- **`max_per_user_per_day`** counts offers shown, across chat and sites, per UTC day.
+- **Limits apply when showing.** A card already shown stays clickable, even if the offer is then disabled.
+- **Prepared or vendor details that fail validation** (such as a past date) are treated as missing, so the card asks for them.
+- **An invalid click** gets a short 400 page and saves nothing.
+- **Config reload:** re-read after about 10 seconds. An invalid edit keeps the last good version and logs an error. At startup, an invalid file stops the app.
+
+## Partner module
+
+Each module provides these (the design decisions call them `buildLink` and `readNotification`; the Python code uses snake_case):
+
+- `build_link(details, subid)` returns the partner URL
+- `read_notification(query)` checks the signature and returns `subid`, `order_id`, `amount`, `currency`
+- `validate(details)` returns problems by detail name
+
+StayFinder rules: checkout after check-in, adults at least 1, check-in not in the past. Allow one day of slack on "past", because the server runs in UTC and users don't.
+
+## Notifications
+
+| Case | Saved | Reply |
+| --- | --- | --- |
+| Valid, new `order_id` | New booking, linked to its click | 200 |
+| Valid, unknown `subid` | New booking, "not linked" | 200 |
+| Same `order_id`, same values | Repeat count goes up | 200 |
+| Same `order_id`, different values | First values kept, conflict recorded, warning logged | 200 |
+| Wrong signature | Nothing, warning logged | 403 |
+| Missing or empty `order_id`, or a missing parameter | Nothing | 400 |
+| Database failure | Nothing | 500, so StayFinder retries |
+
+- Compare signatures in constant time.
+- Never log the secret or the expected signature.
+- An unusual but correctly signed `amount` is saved as received.
+- One click can have several bookings.
+
+## Tables
+
+All times are UTC.
+
+| Table | Columns |
+| --- | --- |
+| `offers_shown` | `id`, `offer_id`, `partner`, `surface` (`chat` or `site`), `vendor_domain`, `user_id`, `conversation_id`, `details` (JSON), `created_at` |
+| `clicks` | `id` (random, sent as `subid`), `shown_id`, `details` (JSON), `created_at` |
+| `bookings` | `id`, `partner`, `order_id`, `subid` (as received), `click_id` (null if not linked), `amount` (text), `currency`, `received_at`, `times_received`, `last_conflict` (JSON or null). Unique on `partner` + `order_id` |
+
+The database enforces uniqueness, so simultaneous retries can't create two bookings.
+
+Performance per surface: offers shown, offers clicked (distinct `shown_id`), bookings, click rate (offers clicked / shown), booking rate (offers clicked that led to at least one booking / offers clicked). A rate with nothing to divide by shows as a dash. Unlinked bookings are counted separately.
+
+## Fake StayFinder (port 4000)
+
+| Route | Purpose |
+| --- | --- |
+| `GET /search` | Prefilled page with a book button; 400 if a parameter is missing |
+| `POST /book` | Saves the order, sends the notification, shows a confirmation |
+| `GET /api/notifications` | Every notification sent, with values, target and response |
+| `POST /api/notifications` | Sends custom `subid`, `order_id`, `amount`, `currency`. `sig` is computed unless given, so a bad signature can be tested |
+| `POST /api/notifications/{id}/resend` | Sends the same values again |
+
+It cuts `subid` to 64 characters and doesn't retry by itself. A failed send still shows the booking as confirmed, and is recorded as failed.
+
+## Settings
+
+| Variable | Default |
+| --- | --- |
+| `STAYFINDER_BASE_URL` | `http://localhost:4000` (opened by the browser) |
+| `STAYFINDER_CONTROL_URL` | `http://localhost:4000` (called by our server for test tools) |
+| `STAYFINDER_AFFILIATE_ID` | `AFF-7731` |
+| `STAYFINDER_SECRET` | none; compose sets the test value |
+| `DATABASE_PATH` | `data/app.db` |
+| `OFFERS_FILE` | `config/offers.yaml` |
+| `FAKE_NOTIFICATION_URL` | `http://localhost:3000/partners/stayfinder/notification` |
+| `FAKE_SECRET` | none; compose sets the test value |
+| `FAKE_DATABASE_PATH` | `data/fake_stayfinder.db` |

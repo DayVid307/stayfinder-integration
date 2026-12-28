@@ -1,0 +1,90 @@
+# Task board
+
+Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, `in review` (coordinator), `ready to merge` (David), `done`, `blocked`.
+
+| Task | Depends on | Status | PR |
+| --- | --- | --- | --- |
+| T01 Project skeleton | none | todo | |
+| T02 Offer rules and chat/site API | T01 | todo | |
+| T03 Clicks and booking notifications | T01 | todo | |
+| T04 Fake StayFinder | T01 | todo | |
+| T05 Chat panel and offer card | T02, T03 | todo | |
+| T06 Vendor pages and on-site offer | T05 | todo | |
+| T07 Admin page | T03, T04 | todo | |
+| T08 End-to-end check and README | all | todo | |
+
+T02, T03 and T04 can run at the same time. So can T05 and T07.
+
+Every task includes tests for what it adds. "Done when" lists what the reviewer checks beyond that.
+
+## T01 Project skeleton
+
+Both servers start from one command with a health check, settings, the database schema, the frontend build, Docker and CI. Also the shared types that later tasks need: offer config models, and the partner interface.
+
+Done when:
+- `docker compose up` from a clean clone serves placeholder pages on 3000 and 4000
+- the database survives a restart, and `config/offers.yaml` can be edited without a rebuild
+- each server can call the other over HTTP without blocking
+- CI runs lint, type checks, tests and a Docker build on every PR
+
+## T02 Offer rules and chat/site API
+
+Config loading and refresh, sentence matching, weekend dates, limits, and the four offer routes. Stores `offers_shown`.
+
+Done when:
+- "hotel in Rome next weekend for 2" returns a complete card, and "hotel in Rome" returns one with missing details
+- disabling a surface, changing limits and breaking the file behave as documented, without a restart
+- limits hold under simultaneous requests
+
+## T03 Clicks and booking notifications
+
+The StayFinder partner module, `/go`, and the notification route. Tests insert their own `offers_shown` rows, so this doesn't wait for T02.
+
+Done when:
+- every row of the notification table in `architecture.md` has a test, including two simultaneous identical notifications
+- the signature test includes `412.50` and values that need URL encoding
+- a city such as "São Paulo" reaches the partner link correctly encoded
+
+## T04 Fake StayFinder
+
+The search, booking and confirmation pages, the notification sender, and the control API.
+
+Done when:
+- booking sends a correctly signed notification to the configured URL
+- re-send and custom values work, including a deliberately wrong signature
+- our backend being unreachable doesn't break the booking page
+
+## T05 Chat panel and offer card
+
+The chat page at about 380px, clickable suggestions, new IDs on each load, and an offer card reused by T06.
+
+Done when:
+- both example sentences work through to StayFinder in a new tab
+- an unlisted sentence gets a sensible reply and no offer
+- user text is never inserted as HTML
+
+## T06 Vendor pages and on-site offer
+
+Three sample vendor pages and the script that matches addresses in the browser.
+
+Done when:
+- StayBook and Agodo show a prefilled offer; TripNest doesn't, and makes no offer request
+- the full address is never sent to the backend
+- sample links always use future dates
+
+## T07 Admin page
+
+Performance, clicks, bookings and their links, sent notifications with re-send buttons, and the custom form.
+
+Done when:
+- a booking can be followed to its click and the offer shown
+- repeats, conflicts and unlinked bookings are visible
+- the page still shows our data when the fake can't be reached
+
+## T08 End-to-end check and README
+
+An automated test of the full flow in the running container, and the README the brief asks for.
+
+Done when:
+- the walkthrough was followed from a clean clone and matches what appears
+- every README item in `brief.md` is covered

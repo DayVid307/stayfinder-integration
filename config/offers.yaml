@@ -1,0 +1,37 @@
+# Offer rules. The product team edits this file; no code change needed.
+offers:
+  - id: stayfinder-hotels
+    enabled: true
+    partner: stayfinder          # which partner module builds the link
+    priority: 10                 # highest wins if several offers match
+
+    # What this offer needs to know. "label" is shown when the card asks for it.
+    details:
+      dest:     { type: text,   required: true, label: "City" }
+      checkin:  { type: date,   required: true, label: "Check-in" }
+      checkout: { type: date,   required: true, label: "Check-out" }
+      adults:   { type: number, required: true, label: "Adults" }
+
+    show_on:
+      chat:
+        enabled: true
+        simple_sentence_match:
+          - sentence: "hotel in Rome next weekend for 2"
+            details: { dest: Rome, checkin: next_weekend_start, checkout: next_weekend_end, adults: 2 }
+          - sentence: "hotel in Rome"          # incomplete: the card asks for the rest
+            details: { dest: Rome }
+      sites:
+        enabled: true
+        vendors:                               # left: our name, right: the vendor's URL name
+          - domain: staybook.example
+            fields: { dest: city, checkin: from, checkout: to, adults: guests }
+          - domain: agodo.example
+            fields: { dest: place, checkin: arrive, checkout: leave, adults: adults }
+
+    card:
+      title: "Hotels in {dest}"
+      button: "Compare on StayFinder"
+
+    limits:
+      share_of_users: 100        # percent of users who can see this offer
+      max_per_user_per_day: 20

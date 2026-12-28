@@ -1,0 +1,21 @@
+# Local-only assignment material (contents summarised in docs/brief.md)
+*.docx
+home-assignment-affiliate-integration.pdf
+~$*
+
+# Builder worktrees and local Claude settings
+.claude/worktrees/
+.claude/settings.local.json
+
+.DS_Store
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+data/
+*.db
+*.db-*
