@@ -7,7 +7,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T01 Project skeleton | none | done | [1](https://github.com/DayVid307/stayfinder-integration/pull/1) |
 | T09 Architecture diagram | T01 | done | [2](https://github.com/DayVid307/stayfinder-integration/pull/2) |
 | T02 Offer rules and chat/site API | T01 | building | |
-| T03 Clicks and booking notifications | T01 | planning | |
+| T03 Clicks and booking notifications | T01 | building | |
 | T04 Fake StayFinder | T01 | building | |
 | T05 Chat panel and offer card | T02, T03 | todo | |
 | T06 Vendor pages and on-site offer | T05 | todo | |
@@ -36,7 +36,7 @@ Done when:
 - "hotel in Rome next weekend for 2" returns a complete card, and "hotel in Rome" returns one with missing details
 - disabling a surface, changing limits and breaking the file behave as documented, without a restart
 - limits hold under simultaneous requests
-- an offer naming an unknown partner is rejected as an invalid file
+- an offer naming an unknown partner, or whose details don't match what the partner needs, is rejected as an invalid file
 
 ## T03 Clicks and booking notifications
 

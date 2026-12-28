@@ -86,18 +86,20 @@ Request logs contain only method, path and status. Query strings carry signature
 - **`max_per_user_per_day`** counts offers shown, across chat and sites, per UTC day.
 - **Limits apply when showing.** A card already shown stays clickable, even if the offer is then disabled.
 - **Prepared or vendor details that fail validation** (such as a past date) are treated as missing, so the card asks for them.
-- **An invalid click** gets a short 400 page and saves nothing.
+- **An invalid click** gets a short 400 page and saves nothing. If saving a click fails, the user gets a 500 and isn't redirected, because the booking could never be linked.
+- **Every click gets its own ID,** so the redirect is sent with `Cache-Control: no-store`.
 - **Config reload:** a request re-reads the file if 10 seconds have passed since the last check. An invalid edit keeps the last good version and logs an error. So does a file that is missing or empty for a moment during a save, which happens with Docker on a Mac. At startup, an invalid file stops the app.
 
 ## Partner module
 
 Each module provides these (the design decisions call them `buildLink` and `readNotification`; the Python code uses snake_case):
 
+- `detail_names` lists the details its link needs. An offer for this partner must list exactly these, each with `required: true`. Otherwise the offers file is invalid, because every click would fail
 - `build_link(details, subid)` returns the partner URL
 - `read_notification(query)` checks the signature and returns `subid`, `order_id`, `amount`, `currency`
-- `validate(details)` returns problems by detail name, including missing details. It accepts any text and never raises. It names only the details to ask for again, because the card clears each one
+- `validate(details)` returns problems by detail name, including missing details and names it doesn't know. Its messages are fixed text, safe to show and log. It accepts any text and never raises. It names only the details to ask for again, because the card clears each one
 
-StayFinder rules: checkout after check-in, adults at least 1, check-in not in the past. Allow one day of slack on "past", because the server runs in UTC and users don't.
+StayFinder rules: checkout after check-in, adults 1 to 99, city at most 100 characters, check-in not in the past. Allow one day of slack on "past", because the server runs in UTC and users don't.
 
 ## Notifications
 
@@ -105,16 +107,17 @@ StayFinder rules: checkout after check-in, adults at least 1, check-in not in th
 | --- | --- | --- |
 | Valid, new `order_id` | New booking, linked to its click | 200 |
 | Valid, unknown `subid` | New booking, "not linked" | 200 |
-| Same `order_id`, same values | Repeat count goes up | 200 |
-| Same `order_id`, different values | First values kept, conflict recorded, warning logged | 200 |
+| Same `order_id`, same values | `times_received` goes up | 200 |
+| Same `order_id`, different values | First values kept, conflict recorded, warning logged. `times_received` doesn't change | 200 |
 | Wrong signature | Nothing, warning logged | 403 |
-| Missing or empty `order_id`, or a missing parameter | Nothing | 400 |
+| Missing or empty `order_id`, or a missing or repeated parameter | Nothing | 400 |
 | Database failure | Nothing | 500, so StayFinder retries |
 
 - Compare signatures in constant time.
 - Never log the secret or the expected signature.
 - An unusual but correctly signed `amount` is saved as received.
 - One click can have several bookings.
+- "Different values" compares `subid`, `amount` and `currency` as exact text. `last_conflict` holds those three from the latest conflicting notification, plus `received_at`.
 
 ## Tables
 
