@@ -4,7 +4,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 
 | Task | Depends on | Status | PR |
 | --- | --- | --- | --- |
-| T01 Project skeleton | none | todo | |
+| T01 Project skeleton | none | planning | |
 | T02 Offer rules and chat/site API | T01 | todo | |
 | T03 Clicks and booking notifications | T01 | todo | |
 | T04 Fake StayFinder | T01 | todo | |
