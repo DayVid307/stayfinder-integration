@@ -1,5 +1,0 @@
-/* Used by the admin page only. The main page's styles are in src/browser/styles.css. */
-body {
-  font-family: system-ui, sans-serif;
-  margin: 2rem;
-}
