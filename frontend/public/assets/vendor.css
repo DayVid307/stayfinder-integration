@@ -76,7 +76,7 @@
 }
 
 /* Narrow window: the panel goes below the vendor's page */
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .vendor-page {
     grid-template-rows: auto 1fr auto;
     grid-template-columns: 100%;

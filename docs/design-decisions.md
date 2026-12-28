@@ -79,6 +79,7 @@ This records each decision made so far for the home assignment, why it was made,
 
 **Sample vendor pages are included.** They are optional in the brief. Port 3000 serves them, and a script on the page stands in for the browser adding its own.
 
+- They open in a frame inside the mock browser, next to the chat, so the conversation stays. StayFinder opens in a new tab.
 - Rejected: a real extension, which the reviewer would have to install by hand.
 
 **The config lists the vendor domains where the offer appears.** Full domains are compared, not words found anywhere in the URL.

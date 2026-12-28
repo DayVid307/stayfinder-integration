@@ -9,13 +9,17 @@
   </head>
   <body class="chat-page">
     <main>
-      <h1>New tab</h1>
-      <p>This stands in for the page open in the browser. The assistant is in the side panel.</p>
       <nav aria-label="Pages to visit">
-        <a href="/vendors/staybook" target="_blank" rel="noopener">StayBook</a>
-        <a href="/vendors/agodo" target="_blank" rel="noopener">Agodo</a>
-        <a href="/admin" target="_blank" rel="noopener">Admin</a>
+        <a href="/vendors/staybook" target="open-page">StayBook</a>
+        <a href="/vendors/agodo" target="open-page">Agodo</a>
+        <a href="/admin" target="_blank" rel="noopener">Admin (new tab)</a>
       </nav>
+      <!-- The page open in our mock browser. The links above load a site here, so the chat stays. -->
+      <iframe
+        name="open-page"
+        title="Open page"
+        srcdoc="<p style='margin: 2rem; font-family: system-ui, sans-serif'>New tab. Open a site above, or ask the assistant.</p>"
+      ></iframe>
     </main>
     <aside aria-label="Assistant"></aside>
   </body>
