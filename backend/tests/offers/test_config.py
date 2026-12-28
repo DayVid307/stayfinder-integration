@@ -1,0 +1,80 @@
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from app.offers.config import OffersFileError, load_offers_file
+
+
+def test_shipped_file_is_valid(offers_file: Path) -> None:
+    offer = load_offers_file(offers_file).offers[0]
+    assert offer.id == "stayfinder-hotels"
+    # The unquoted 2 in the file becomes text.
+    assert offer.show_on.chat.simple_sentence_match[0].details["adults"] == "2"
+
+
+def test_unquoted_date_becomes_text(offers_file: Path, tmp_path: Path) -> None:
+    changed = tmp_path / "offers.yaml"
+    changed.write_text(offers_file.read_text().replace("next_weekend_start", "2027-01-08"))
+    sentence = load_offers_file(changed).offers[0].show_on.chat.simple_sentence_match[0]
+    assert sentence.details["checkin"] == "2027-01-08"
+
+
+def sentence_details(offer: Any) -> Any:
+    return offer["show_on"]["chat"]["simple_sentence_match"][0]["details"]
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda o: o.update(enabeld=True), "enabeld"),
+        (lambda o: o.pop("limits"), "limits"),
+        (lambda o: o.update(enabled="yes"), "enabled"),
+        (lambda o: o["limits"].update(share_of_users=101), "share_of_users"),
+        (lambda o: o["limits"].update(max_per_user_per_day=-1), "max_per_user_per_day"),
+        (lambda o: o["details"]["dest"].update(type="city"), "type"),
+        (lambda o: sentence_details(o).update(city="Rome"), "unknown details: city"),
+        (lambda o: sentence_details(o).update(dest=False), "put quotes around text"),
+        (lambda o: sentence_details(o).update(checkin="soon"), "checkin is not a date"),
+        (lambda o: sentence_details(o).update(checkin="20270108"), "checkin is not a date"),
+        (lambda o: sentence_details(o).update(adults="two"), "adults is not a number"),
+        (lambda o: sentence_details(o).update(dest="next_weekend_start"), "dest is not a text"),
+        (lambda o: o["show_on"]["sites"]["vendors"][0]["fields"].update(city="c"), "unknown details: city"),
+        (lambda o: o["show_on"]["sites"]["vendors"][0].update(domain="https://a.example"), "domain"),
+        (lambda o: o["card"].update(title="Hotels in {city}"), "unknown details: city"),
+        (lambda o: o["card"].update(title="Hotels in {dest"), "title|expected '}'"),
+    ],
+)
+def test_mistakes_are_rejected(
+    offers_file: Path, tmp_path: Path, change: Callable[[Any], object], message: str
+) -> None:
+    content = yaml.safe_load(offers_file.read_text())
+    change(content["offers"][0])
+    changed = tmp_path / "offers.yaml"
+    changed.write_text(yaml.safe_dump(content))
+    with pytest.raises(OffersFileError, match=message):
+        load_offers_file(changed)
+
+
+def test_offer_ids_must_be_unique(offers_file: Path, tmp_path: Path) -> None:
+    content = yaml.safe_load(offers_file.read_text())
+    content["offers"] *= 2
+    changed = tmp_path / "offers.yaml"
+    changed.write_text(yaml.safe_dump(content))
+    with pytest.raises(OffersFileError, match="unique"):
+        load_offers_file(changed)
+
+
+@pytest.mark.parametrize("content", [b"", b"offers: [", b"\xff\xfe"])
+def test_unreadable_content(tmp_path: Path, content: bytes) -> None:
+    broken = tmp_path / "offers.yaml"
+    broken.write_bytes(content)
+    with pytest.raises(OffersFileError):
+        load_offers_file(broken)
+
+
+def test_missing_file(tmp_path: Path) -> None:
+    with pytest.raises(OffersFileError):
+        load_offers_file(tmp_path / "missing.yaml")
