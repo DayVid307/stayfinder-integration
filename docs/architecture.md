@@ -21,6 +21,10 @@ backend/
   fake_stayfinder/      the fake partner (port 4000); own storage, no imports from app
   tests/
 frontend/               plain TypeScript, built into static files served on port 3000
+  src/chat/             chat panel
+  src/sites/            offers on vendor sites, and the sample vendor pages
+  src/admin/            admin page
+  src/shared/           used by more than one page: API calls, offer card, small helpers
 config/offers.yaml      offer rules, edited by the product team
 scripts/docker_smoke.sh checks the Docker setup
 Makefile                setup, check, run, smoke

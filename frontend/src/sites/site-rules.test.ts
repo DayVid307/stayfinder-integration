@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { getSiteRules, type SiteRule } from "./api";
+import { getSiteRules, type SiteRule } from "../shared/api";
 import { currentSiteRules, SITE_RULES_MAX_AGE_MS } from "./site-rules";
 
-vi.mock("./api");
+vi.mock("../shared/api");
 const rule = (offer_id: string): SiteRule => ({ offer_id, priority: 1, vendors: [] });
 const OLD = [rule("old")];
 const NEW = [rule("new")];

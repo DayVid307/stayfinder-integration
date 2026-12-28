@@ -2,7 +2,7 @@
 
 import type { SentNotification } from "./admin-api";
 import { cell, formatTime, line, muted, row, tag } from "./admin-view";
-import { element } from "./dom";
+import { element } from "../shared/dom";
 
 type OnClick = (entry: SentNotification) => void;
 

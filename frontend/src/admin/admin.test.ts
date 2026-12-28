@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import adminHtml from "../public/admin.html?raw";
+import adminHtml from "../../public/admin.html?raw";
 import { overview, sent } from "./admin-samples";
 
 const OVERVIEW = "GET /api/admin/overview";

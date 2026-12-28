@@ -1,6 +1,6 @@
-import { getSuggestions, sendMessage } from "./api";
-import { createOfferCard } from "./card";
-import { element } from "./dom";
+import { getSuggestions, sendMessage } from "../shared/api";
+import { createOfferCard } from "../shared/card";
+import { element } from "../shared/dom";
 
 const MAX_MESSAGE_LENGTH = 2000; // the server refuses longer messages
 

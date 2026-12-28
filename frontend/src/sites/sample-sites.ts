@@ -1,4 +1,4 @@
-import { element } from "./dom";
+import { element } from "../shared/dom";
 
 /** An invented hotel site. `parameters` are the names it uses in its own addresses. */
 interface SampleSite {

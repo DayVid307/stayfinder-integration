@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { type Card, type ChatReply, getSuggestions, sendMessage } from "./api";
+import { type Card, type ChatReply, getSuggestions, sendMessage } from "../shared/api";
 import { createChatPanel } from "./chat-panel";
 
-vi.mock("./api");
+vi.mock("../shared/api");
 const FAILED = "Couldn't reach the server. Please try again.";
 const OFFER: Card = {
   shown_id: "shown-1",
