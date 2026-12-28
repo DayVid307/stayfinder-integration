@@ -12,8 +12,9 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T05 Chat panel and offer card | T02, T03 | done | [6](https://github.com/DayVid307/stayfinder-integration/pull/6) |
 | T06 Vendor pages and on-site offer | T05 | done | [9](https://github.com/DayVid307/stayfinder-integration/pull/9) |
 | T07 Admin page | T03, T04 | done | [7](https://github.com/DayVid307/stayfinder-integration/pull/7) |
-| T10 Sites open inside the mock browser | T06 | ready to merge | [10](https://github.com/DayVid307/stayfinder-integration/pull/10) |
-| T08 End-to-end check and README | all, including T09 and T10 | todo | |
+| T10 Sites open inside the mock browser | T06 | done | [10](https://github.com/DayVid307/stayfinder-integration/pull/10) |
+| T11 Group frontend files by feature | T10 | ready to merge | [#11](https://github.com/DayVid307/stayfinder-integration/pull/11) |
+| T08 End-to-end check and README | all, including T09 to T11 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -107,6 +108,12 @@ Done when:
 - opening a site keeps the conversation and the user ID
 - the site's own offer still appears and leads to a linked booking
 - StayFinder and the admin page still open in a new tab
+
+## T11 Group frontend files by feature
+
+Move `frontend/src` into `chat/`, `sites/`, `admin/` and `shared/`. No change in behavior.
+
+**Done when:** all checks pass, the built JavaScript matches the previous build, and `chat`, `sites` and `admin` import only from `shared`.
 
 ## T08 End-to-end check and README
 
