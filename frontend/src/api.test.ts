@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { getSuggestions, sendMessage } from "./api";
+import { getSiteRules, getSuggestions, requestSiteOffer, sendMessage } from "./api";
 
 const fetchMock = vi.fn<typeof fetch>();
 vi.stubGlobal("fetch", fetchMock);
@@ -19,5 +19,25 @@ test("sends a message with the names the server expects", async () => {
     user_id: "user-1",
     conversation_id: "conversation-1",
     message: "hi",
+  });
+});
+
+test("reads the site rules", async () => {
+  const offers = [{ offer_id: "shoes", priority: 1, vendors: [] }];
+  fetchMock.mockResolvedValue(Response.json({ offers }));
+  expect(await getSiteRules()).toEqual(offers);
+  expect(fetchMock).toHaveBeenLastCalledWith("/api/site-rules", expect.anything());
+});
+
+test("asks for a site offer with the names the server expects", async () => {
+  fetchMock.mockResolvedValue(Response.json({ offer: null }));
+  const match = { offer_id: "shoes", domain: "shop.example", details: { size: "42" } };
+  expect(await requestSiteOffer("user-1", "conversation-1", match)).toBeNull();
+  const [path, options] = fetchMock.mock.lastCall!;
+  expect(path).toBe("/api/offers/site");
+  expect(JSON.parse(String(options?.body))).toEqual({
+    user_id: "user-1",
+    conversation_id: "conversation-1",
+    ...match,
   });
 });
