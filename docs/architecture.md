@@ -19,6 +19,8 @@ backend/
   tests/
 frontend/               plain TypeScript, built into static files served on port 3000
 config/offers.yaml      offer rules, edited by the product team
+scripts/docker_smoke.sh checks the Docker setup
+Makefile                setup, check, run, smoke
 docs/
 ```
 
@@ -82,7 +84,7 @@ Request logs contain only method, path and status. Query strings carry signature
 - **Limits apply when showing.** A card already shown stays clickable, even if the offer is then disabled.
 - **Prepared or vendor details that fail validation** (such as a past date) are treated as missing, so the card asks for them.
 - **An invalid click** gets a short 400 page and saves nothing.
-- **Config reload:** re-read after about 10 seconds. An invalid edit keeps the last good version and logs an error. At startup, an invalid file stops the app.
+- **Config reload:** re-read after about 10 seconds. An invalid edit keeps the last good version and logs an error. So does a file that is missing or empty for a moment during a save, which happens with Docker on a Mac. At startup, an invalid file stops the app.
 
 ## Partner module
 
