@@ -39,8 +39,8 @@ Request logs contain only method, path and status. Query strings carry signature
 
 | Address | Page |
 | --- | --- |
-| `:3000/` | Chat panel, with links to the vendor pages and admin |
-| `:3000/vendors/staybook`, `/agodo` | Sample vendor pages |
+| `:3000/` | The mock browser: the open page in a frame, the chat panel beside it, and links to the vendor pages and admin |
+| `:3000/vendors/staybook`, `/agodo` | Sample vendor pages. They open in the frame, and also work on their own |
 | `:3000/admin` | Data and StayFinder controls |
 | `:4000/search` | Fake StayFinder |
 

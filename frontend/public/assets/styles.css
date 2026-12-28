@@ -77,14 +77,24 @@ body {
 }
 
 .chat-page main {
-  padding: 2rem;
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 
 .chat-page nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #c5cad3;
+}
+
+.chat-page iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
 }
 
 .chat-page aside {
@@ -201,20 +211,11 @@ body {
   font-size: 1rem;
 }
 
-/* Narrow window: the mock page becomes a strip above the panel */
+/* Narrow window: the open page goes above the panel */
 @media (max-width: 760px) {
   .chat-page {
-    grid-template-rows: auto 1fr;
+    grid-template-rows: 2fr 3fr;
     grid-template-columns: 100%;
-  }
-
-  .chat-page main {
-    padding: 0.75rem 1rem;
-  }
-
-  .chat-page main h1,
-  .chat-page main p {
-    display: none;
   }
 
   .chat-page aside {
