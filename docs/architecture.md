@@ -40,7 +40,7 @@ Request logs contain only method, path and status. Query strings carry signature
 | Address | Page |
 | --- | --- |
 | `:3000/` | Chat panel, with links to the vendor pages and admin |
-| `:3000/vendors/staybook`, `/agodo`, `/tripnest` | Sample vendor pages |
+| `:3000/vendors/staybook`, `/agodo` | Sample vendor pages |
 | `:3000/admin` | Data and StayFinder controls |
 | `:4000/search` | Fake StayFinder |
 

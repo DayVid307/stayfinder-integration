@@ -84,7 +84,8 @@ This records each decision made so far for the home assignment, why it was made,
 **The config lists the vendor domains where the offer appears.** Full domains are compared, not words found anywhere in the URL.
 
 - Why: the product team controls where offers appear, and a word like “booking” also turns up in unrelated addresses.
-- Mock vendors: StayBook and Agodo are listed. TripNest is not, to show that no offer appears there.
+- Two mock vendors, StayBook and Agodo, both listed. Their URLs use different names for the same details, which shows the mapping.
+- An unlisted third site, TripNest, was dropped: two examples are enough. Automated tests cover sites that aren't listed, and removing a vendor from the config shows it live.
 
 **Matching happens in the browser.** Our backend is called only after a match.
 
