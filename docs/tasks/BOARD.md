@@ -4,7 +4,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 
 | Task | Depends on | Status | PR |
 | --- | --- | --- | --- |
-| T01 Project skeleton | none | ready to merge | [1](https://github.com/DayVid307/stayfinder-integration/pull/1) |
+| T01 Project skeleton | none | done | [1](https://github.com/DayVid307/stayfinder-integration/pull/1) |
 | T02 Offer rules and chat/site API | T01 | todo | |
 | T03 Clicks and booking notifications | T01 | todo | |
 | T04 Fake StayFinder | T01 | todo | |
