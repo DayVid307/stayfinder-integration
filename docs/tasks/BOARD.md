@@ -6,7 +6,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | --- | --- | --- | --- |
 | T01 Project skeleton | none | done | [1](https://github.com/DayVid307/stayfinder-integration/pull/1) |
 | T09 Architecture diagram | T01 | done | [2](https://github.com/DayVid307/stayfinder-integration/pull/2) |
-| T02 Offer rules and chat/site API | T01 | planning | |
+| T02 Offer rules and chat/site API | T01 | building | |
 | T03 Clicks and booking notifications | T01 | planning | |
 | T04 Fake StayFinder | T01 | building | |
 | T05 Chat panel and offer card | T02, T03 | todo | |

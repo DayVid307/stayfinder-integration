@@ -80,14 +80,14 @@ Request logs contain only method, path and status. Query strings carry signature
 
 - **Chat matching** ignores case, surrounding spaces and repeated spaces. It sits behind one function, so an AI can replace it.
 - **Domain matching:** the host equals the listed domain or is a subdomain of it. `notstaybook.example` does not match `staybook.example`.
-- **Site privacy:** the browser sends the matched domain and mapped details, never the full address. The backend checks the domain again against the current rules.
-- **Several matches:** the highest `priority` that passes its limits wins.
+- **Site privacy:** the browser sends the matched domain and mapped details, never the full address. `domain` is the listed domain exactly as `/api/site-rules` gave it, not the page's host. The backend checks it again against the current rules, and replies with no offer if anything no longer matches.
+- **Several matches:** the highest `priority` that passes its limits wins. In chat the backend picks it. On sites the browser asks for its matches one at a time, in priority order, until it gets a card.
 - **`share_of_users`:** a stable hash of offer ID and user ID, so a user's answer doesn't change between requests.
 - **`max_per_user_per_day`** counts offers shown, across chat and sites, per UTC day.
 - **Limits apply when showing.** A card already shown stays clickable, even if the offer is then disabled.
 - **Prepared or vendor details that fail validation** (such as a past date) are treated as missing, so the card asks for them.
 - **An invalid click** gets a short 400 page and saves nothing.
-- **Config reload:** re-read after about 10 seconds. An invalid edit keeps the last good version and logs an error. So does a file that is missing or empty for a moment during a save, which happens with Docker on a Mac. At startup, an invalid file stops the app.
+- **Config reload:** a request re-reads the file if 10 seconds have passed since the last check. An invalid edit keeps the last good version and logs an error. So does a file that is missing or empty for a moment during a save, which happens with Docker on a Mac. At startup, an invalid file stops the app.
 
 ## Partner module
 
@@ -95,7 +95,7 @@ Each module provides these (the design decisions call them `buildLink` and `read
 
 - `build_link(details, subid)` returns the partner URL
 - `read_notification(query)` checks the signature and returns `subid`, `order_id`, `amount`, `currency`
-- `validate(details)` returns problems by detail name, including missing details
+- `validate(details)` returns problems by detail name, including missing details. It accepts any text and never raises. It names only the details to ask for again, because the card clears each one
 
 StayFinder rules: checkout after check-in, adults at least 1, check-in not in the past. Allow one day of slack on "past", because the server runs in UTC and users don't.
 
