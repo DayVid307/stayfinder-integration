@@ -6,8 +6,9 @@ The contract between tasks. Builders may choose anything not written here. Chang
 
 ```
 backend/
+  run.py                starts and stops both servers; the only production file that imports both packages
   app/                  our product's backend (port 3000)
-    main.py             starts both servers in one process
+    server.py           creates the app and includes every route
     settings.py         environment variables
     db.py               SQLite connection and schema
     offers/             offer models, config loading, matching, limits, routes
@@ -23,7 +24,11 @@ docs/
 
 Python 3.12, FastAPI, pytest, ruff. TypeScript bundled with esbuild, type-checked with `tsc`, tested with vitest.
 
-Both servers share one event loop. HTTP calls between them must be async, and must not run while a database write is open.
+Both servers share one event loop. HTTP calls between them must be async, and must not run while a database write is open. If either server stops unexpectedly, the whole process exits with an error.
+
+Database work goes through `db.read` and `db.write`, which run a normal function in a worker thread inside one transaction. A write takes the lock before it reads, so "check, then insert" is safe.
+
+Request logs contain only method, path and status. Query strings carry signatures and user details.
 
 ## Pages
 
@@ -64,6 +69,8 @@ Both servers share one event loop. HTTP calls between them must be async, and mu
 - If a title placeholder has no value, use "your " plus the lowercase label: "Hotels in your city".
 - The button is a normal link to `/go/{shown_id}` that opens a new tab, with every detail in the query string.
 
+**Detail values are always strings**, in the API, the code and the stored JSON: dates as `YYYY-MM-DD`, numbers as `"2"`.
+
 ## Offer behavior
 
 - **Chat matching** ignores case, surrounding spaces and repeated spaces. It sits behind one function, so an AI can replace it.
@@ -83,7 +90,7 @@ Each module provides these (the design decisions call them `buildLink` and `read
 
 - `build_link(details, subid)` returns the partner URL
 - `read_notification(query)` checks the signature and returns `subid`, `order_id`, `amount`, `currency`
-- `validate(details)` returns problems by detail name
+- `validate(details)` returns problems by detail name, including missing details
 
 StayFinder rules: checkout after check-in, adults at least 1, check-in not in the past. Allow one day of slack on "past", because the server runs in UTC and users don't.
 
@@ -122,6 +129,7 @@ Performance per surface: offers shown, offers clicked (distinct `shown_id`), boo
 
 | Route | Purpose |
 | --- | --- |
+| `GET /healthz` | 200 when ready |
 | `GET /search` | Prefilled page with a book button; 400 if a parameter is missing |
 | `POST /book` | Saves the order, sends the notification, shows a confirmation |
 | `GET /api/notifications` | Every notification sent, with values, target and response |
@@ -134,6 +142,9 @@ It cuts `subid` to 64 characters and doesn't retry by itself. A failed send stil
 
 | Variable | Default |
 | --- | --- |
+| `HOST` | `127.0.0.1`; compose sets `0.0.0.0` inside the container |
+| `APP_PORT` | `3000` |
+| `FAKE_PORT` | `4000` |
 | `STAYFINDER_BASE_URL` | `http://localhost:4000` (opened by the browser) |
 | `STAYFINDER_CONTROL_URL` | `http://localhost:4000` (called by our server for test tools) |
 | `STAYFINDER_AFFILIATE_ID` | `AFF-7731` |

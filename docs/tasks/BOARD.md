@@ -4,7 +4,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 
 | Task | Depends on | Status | PR |
 | --- | --- | --- | --- |
-| T01 Project skeleton | none | planning | |
+| T01 Project skeleton | none | building | |
 | T02 Offer rules and chat/site API | T01 | todo | |
 | T03 Clicks and booking notifications | T01 | todo | |
 | T04 Fake StayFinder | T01 | todo | |
@@ -35,6 +35,7 @@ Done when:
 - "hotel in Rome next weekend for 2" returns a complete card, and "hotel in Rome" returns one with missing details
 - disabling a surface, changing limits and breaking the file behave as documented, without a restart
 - limits hold under simultaneous requests
+- an offer naming an unknown partner is rejected as an invalid file
 
 ## T03 Clicks and booking notifications
 
