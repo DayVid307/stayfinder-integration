@@ -77,6 +77,10 @@ body {
   white-space: nowrap;
 }
 
+.tag {
+  min-width: max-content; /* a narrow column would cut the text off */
+}
+
 /* Tags and the message share these colors. */
 .good {
   background: #e3f3e6;

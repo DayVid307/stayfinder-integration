@@ -5,7 +5,7 @@ export type Kind = "good" | "warn" | "bad";
 
 export function Tag({ kind, children }: { kind: Kind; children: string }) {
   return (
-    <Badge className={kind} size="lg" radius="sm" tt="none">
+    <Badge className={`tag ${kind}`} size="lg" radius="sm" tt="none">
       {children}
     </Badge>
   );
