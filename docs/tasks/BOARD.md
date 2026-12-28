@@ -5,13 +5,13 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | Task | Depends on | Status | PR |
 | --- | --- | --- | --- |
 | T01 Project skeleton | none | done | [1](https://github.com/DayVid307/stayfinder-integration/pull/1) |
+| T09 Architecture diagram | T01 | planning | |
 | T02 Offer rules and chat/site API | T01 | todo | |
 | T03 Clicks and booking notifications | T01 | todo | |
 | T04 Fake StayFinder | T01 | todo | |
 | T05 Chat panel and offer card | T02, T03 | todo | |
 | T06 Vendor pages and on-site offer | T05 | todo | |
 | T07 Admin page | T03, T04 | todo | |
-| T09 Architecture diagram | T02 to T07 | todo | |
 | T08 End-to-end check and README | all, including T09 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
@@ -87,11 +87,13 @@ Done when:
 
 One complete diagram of the components and how they talk to each other, drawn in Mermaid so GitHub displays it and it can be edited as text. It lives in `docs/architecture-diagram.md`, and T08 puts it in the README. The sequence diagram stays in T08.
 
+It is drawn now from the design and the T01 code, showing the finished system. T08 checks it again once everything is built.
+
 Done when:
 - it shows the browser pages, both servers and their ports, the modules inside our backend, both databases, `config/offers.yaml` and the environment settings
 - every arrow says what is sent and in which direction, and the browser's calls are distinct from server-to-server calls
 - the boundary between our product and StayFinder is clear, and test-only parts are marked
-- it was checked against the merged code, not only against `architecture.md`
+- it matches `architecture.md` and the merged code, and says which parts aren't built yet
 - it is readable on GitHub in light and dark mode
 
 ## T08 End-to-end check and README
@@ -101,3 +103,4 @@ An automated test of the full flow in the running container, and the README the 
 Done when:
 - the walkthrough was followed from a clean clone and matches what appears
 - every README item in `brief.md` is covered
+- the architecture diagram matches the finished code, with its "not built yet" note removed
