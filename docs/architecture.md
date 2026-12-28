@@ -20,9 +20,10 @@ backend/
     test_tools/         test-only: relays re-send and custom notifications to the fake
   fake_stayfinder/      the fake partner (port 4000); own storage, no imports from app
   tests/
-frontend/               plain TypeScript, built into static files served on port 3000
+frontend/               React and TypeScript, built into static files served on port 3000
+  src/browser/          mock browser window: tab, address bar, collapsible assistant
   src/chat/             chat panel
-  src/sites/            offers on vendor sites, and the sample vendor pages
+  src/sites/            sample sites, address matching, offer popup
   src/admin/            admin page
   src/shared/           used by more than one page: API calls, offer card, small helpers
 config/offers.yaml      offer rules, edited by the product team
@@ -31,7 +32,7 @@ Makefile                setup, check, run, smoke
 docs/
 ```
 
-Python 3.12, FastAPI, pytest, ruff. TypeScript bundled with esbuild, type-checked with `tsc`, tested with vitest.
+Python 3.12, FastAPI, pytest, ruff. React with Mantine, bundled with esbuild, type-checked with `tsc`, tested with vitest.
 
 Both servers share one event loop. HTTP calls between them must be async, and must not run while a database write is open. If either server stops unexpectedly, the whole process exits with an error.
 
@@ -43,8 +44,7 @@ Request logs contain only method, path and status. Query strings carry signature
 
 | Address | Page |
 | --- | --- |
-| `:3000/` | The mock browser: the open page in a frame, the chat panel beside it, and links to the vendor pages and admin |
-| `:3000/vendors/staybook`, `/agodo` | Sample vendor pages. They open in the frame, and also work on their own |
+| `:3000/` | The mock browser: a window with an address bar and the sample sites, the collapsible chat panel beside it, and a link to admin |
 | `:3000/admin` | Data and StayFinder controls |
 | `:4000/search` | Fake StayFinder |
 
@@ -84,7 +84,7 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 
 **Detail values are always strings**, in the API, the code and the stored JSON: dates as `YYYY-MM-DD`, numbers as `"2"`.
 
-**User and conversation IDs.** The chat page makes both on every load. It keeps the user ID in `localStorage`, where vendor pages read it; a vendor page opened first creates it. A vendor page makes its own conversation ID on each load, because no chat is involved.
+**User and conversation IDs.** The page makes both on every load, and the chat and the sites share the user ID. Each visit to a site gets its own conversation ID, because no chat is involved.
 
 ## Offer behavior
 
@@ -94,6 +94,8 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 - **Several matches:** the highest `priority` that passes its limits wins. In chat the backend picks it. On sites the browser asks for its matches one at a time, in priority order, until it gets a card.
 - **One match per offer on sites:** if two of an offer's listed domains fit the address, the first one listed is used.
 - **Missing site details:** a URL parameter that is absent, empty or repeated is left out, so the card asks for it.
+- **On a site, the card starts as a small popup** drawn by the browser window over the page. Clicking it opens the card, which can be closed again. The backend records the offer as shown when it returns the card, so opening the popup sends nothing.
+- **Leaving a site** removes its popup. An answer that arrives after the user has moved on is ignored.
 - **A failed request on a site** shows no offer and stops there. The vendor's page is never affected.
 - **The browser keeps the site rules for 60 seconds** in `localStorage`. After an edit, the backend applies it within about 10 seconds, and the browser's own list catches up within about 70.
 - **`share_of_users`:** a stable hash of offer ID and user ID, so a user's answer doesn't change between requests.

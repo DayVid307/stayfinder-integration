@@ -77,9 +77,11 @@ This records each decision made so far for the home assignment, why it was made,
 
 ### Offers on websites
 
-**Sample vendor pages are included.** They are optional in the brief. Port 3000 serves them, and a script on the page stands in for the browser adding its own.
+**Sample vendor pages are included.** They are optional in the brief. They open inside the mock browser window, next to the chat, so the conversation stays. StayFinder opens in a real new tab.
 
-- They open in a frame inside the mock browser, next to the chat, so the conversation stays. StayFinder opens in a new tab.
+- The window looks like a browser: a tab, navigation buttons and an address bar showing the site's pretend address.
+- The browser window reads that address and shows the offer itself, as the real product would. The site's page knows nothing about it.
+- Replaced: separate vendor pages with our script on them, first in new tabs and then in a frame.
 - Rejected: a real extension, which the reviewer would have to install by hand.
 
 **The config lists the vendor domains where the offer appears.** Full domains are compared, not words found anywhere in the URL.
@@ -98,7 +100,13 @@ This records each decision made so far for the home assignment, why it was made,
 - Rejected: regular expressions, which are easy to break in a config file. Separate code per vendor, which needs a developer each time.
 - Assumption for the README: vendors’ URL formats are stable and contain every detail we need.
 
-**Sample pages have pretend addresses.** Everything really runs on `localhost`, so the script matches against an address such as `https://www.staybook.example/search?...`.
+**Sample pages have pretend addresses.** Everything really runs on `localhost`, so the browser window matches against an address such as `https://www.staybook.example/search?...`.
+
+**On a website, the offer starts as a small popup.** It opens into the full card only when the user clicks it.
+
+- Why: the user came for the site, so the offer shouldn't cover it uninvited. In chat the card appears directly, because the user asked.
+- It counts as shown when the popup appears. The backend must check the limits before anything appears, and one count per popup keeps chat and websites comparable.
+- Cost: we don't record how many popups were opened. That would need another event and column.
 
 ### Configuration
 
@@ -145,7 +153,7 @@ This records each decision made so far for the home assignment, why it was made,
 
 ### Users and languages
 
-**The chat page creates a new user ID and conversation ID each time it opens.** The sample vendor pages read the same user ID from the browser’s storage.
+**The chat page creates a new user ID and conversation ID each time it opens.** Offers on the sample sites use the same user ID.
 
 - Why: a refresh acts as a new user, so no extra buttons are needed. Sharing the ID lets limits count chat and websites together.
 - Rejected: hardcoded IDs, which make per-user limits impossible to show. A login and user database, because the brief says each request already carries the IDs.
@@ -154,7 +162,7 @@ This records each decision made so far for the home assignment, why it was made,
 **TypeScript for the frontend, Python for the backend.** The fake StayFinder is also written in Python.
 
 - Rejected: TypeScript everywhere, which would mean one language. C# with .NET.
-- Cost: two languages, and a build step in Docker that turns TypeScript into JavaScript.
+- Cost: two languages, and a build step in Docker for the frontend.
 - Watch out: both ports share one process, so the fake’s call to our backend must not block it.
 
 **The backend framework is FastAPI.**
@@ -162,10 +170,12 @@ This records each decision made so far for the home assignment, why it was made,
 - Why: it checks incoming data and generates an API documentation page.
 - Rejected: Flask, where those checks are written by hand. Django, which includes a lot this project does not need.
 
-**The frontend is plain TypeScript, without a framework.**
+**The frontend uses React, with Mantine as the UI theme.**
 
-- Why: a chat box, a card and two tables leave little to manage.
-- Rejected: React, which is tidier for larger screens but adds more to build and explain.
+- Why: the mock browser has state that several parts share: the open site, the popup, the collapsible chat and the conversation. Mantine gives a consistent look and accessible controls without writing much CSS.
+- Replaced: plain TypeScript, chosen first because a chat box, a card and two tables left little to manage. The browser window changed that.
+- Rejected: Tailwind with copied components, which adds many files to explain. A state library or router, which this size doesn't need.
+- Cost: more dependencies and a larger download.
 
 **Chat sentences are matched on the backend.** The code sits behind one function, so an AI could replace it later.
 

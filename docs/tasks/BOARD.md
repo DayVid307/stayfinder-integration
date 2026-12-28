@@ -13,8 +13,10 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T06 Vendor pages and on-site offer | T05 | done | [9](https://github.com/DayVid307/stayfinder-integration/pull/9) |
 | T07 Admin page | T03, T04 | done | [7](https://github.com/DayVid307/stayfinder-integration/pull/7) |
 | T10 Sites open inside the mock browser | T06 | done | [10](https://github.com/DayVid307/stayfinder-integration/pull/10) |
-| T11 Group frontend files by feature | T10 | ready to merge | [#11](https://github.com/DayVid307/stayfinder-integration/pull/11) |
-| T08 End-to-end check and README | all, including T09 to T11 | todo | |
+| T11 Group frontend files by feature | T10 | done | [11](https://github.com/DayVid307/stayfinder-integration/pull/11) |
+| T12 React mock browser | T11 | planning | |
+| T13 React admin page | T12 | todo | |
+| T08 End-to-end check and README | all, including T09 to T13 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -115,6 +117,29 @@ Move `frontend/src` into `chat/`, `sites/`, `admin/` and `shared/`. No change in
 
 **Done when:** all checks pass, the built JavaScript matches the previous build, and `chat`, `sites` and `admin` import only from `shared`.
 
+## T12 React mock browser
+
+Rebuild the main page in React with Mantine, and make it look and behave like a real browser. Asked for by David after T11. The admin page keeps its current code until T13.
+
+Done when:
+- the left side looks like a browser window: a tab with the open site's name, back, forward and reload buttons, and the site's pretend address in a realistic address bar. Buttons that are shown work, or are visibly disabled
+- the sample sites open inside that window, and the new tab page links to them
+- the assistant can be collapsed and expanded. The conversation, a half-typed message and the user ID survive both that and opening sites
+- on a matching site, a small popup appears. Clicking it opens the offer card, and the card can be closed. Booking from it is linked under "Websites"
+- a chat offer still shows its card directly, and the brief's sentence still leads to a linked booking
+- everything works with the keyboard and is labelled for screen readers, and the layout works at 1280 and 420 pixels wide
+- the old vendor pages, their route, their CSS and any other unused code are gone
+- the tests cover the same behavior as before, plus the popup and the collapsing
+
+## T13 React admin page
+
+Rebuild the admin page with the same theme and the same features.
+
+Done when:
+- everything the page does today still works: data, refreshing when the tab is shown again, re-send, copy to form, custom notifications, and separate errors for our data and StayFinder's
+- the tests cover the same behavior as before
+- no plain TypeScript page code or unused CSS is left
+
 ## T08 End-to-end check and README
 
 An automated test of the full flow in the running container, and the README the brief asks for.
@@ -123,6 +148,6 @@ Done when:
 - the walkthrough was followed from a clean clone and matches what appears
 - an invalid offers file at startup stops the app with one clear message, not a long traceback
 - every README item in `brief.md` is covered
-- the walkthrough says how long config edits take to show (about 10 seconds, and up to about 70 for the browser's site list), and that each vendor page load showing a card counts towards the daily limit
+- the walkthrough says how long config edits take to show (about 10 seconds, and up to about 70 for the browser's site list), and that each site visit showing a popup counts towards the daily limit
 - the end-to-end test covers a vendor site using the real `config/offers.yaml`
 - the architecture diagram matches the finished code, with its "not built yet" note removed
