@@ -10,9 +10,10 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T03 Clicks and booking notifications | T01 | done | [3](https://github.com/DayVid307/stayfinder-integration/pull/3) |
 | T04 Fake StayFinder | T01 | done | [4](https://github.com/DayVid307/stayfinder-integration/pull/4) |
 | T05 Chat panel and offer card | T02, T03 | done | [6](https://github.com/DayVid307/stayfinder-integration/pull/6) |
-| T06 Vendor pages and on-site offer | T05 | ready to merge | [9](https://github.com/DayVid307/stayfinder-integration/pull/9) |
+| T06 Vendor pages and on-site offer | T05 | done | [9](https://github.com/DayVid307/stayfinder-integration/pull/9) |
 | T07 Admin page | T03, T04 | done | [7](https://github.com/DayVid307/stayfinder-integration/pull/7) |
-| T08 End-to-end check and README | all, including T09 | todo | |
+| T10 Sites open inside the mock browser | T06 | building | |
+| T08 End-to-end check and README | all, including T09 and T10 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -97,6 +98,15 @@ Done when:
 - the boundary between our product and StayFinder is clear, and test-only parts are marked
 - it matches `architecture.md` and the merged code, and says which parts aren't built yet
 - it is readable on GitHub in light and dark mode
+
+## T10 Sites open inside the mock browser
+
+The sample sites open in the left area of the chat page instead of a new tab, so the assistant stays beside them as it would in the real product. Asked for by David after T06.
+
+Done when:
+- opening a site keeps the conversation and the user ID
+- the site's own offer still appears and leads to a linked booking
+- StayFinder and the admin page still open in a new tab
 
 ## T08 End-to-end check and README
 
