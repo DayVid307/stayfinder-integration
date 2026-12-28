@@ -150,7 +150,7 @@ Performance per surface: offers shown, offers clicked (distinct `shown_id`), boo
 
 Counts always cover everything, not only the rows returned. User and conversation IDs are left out, because the page doesn't need them.
 
-The test-tool routes pass JSON to the fake unchanged, and pass back its 200, 404 and 422 replies. If the fake can't be reached or answers anything else, they reply 502 with `{"detail": "…"}`. They wait up to 8 seconds for a send: longer than the fake's own 5, and shorter than the browser's 10.
+The test-tool routes pass JSON to the fake unchanged, and pass back its 200, 404 and 422 replies. If the fake can't be reached or answers anything else, they reply 502 with `{"detail": "…"}`. They wait up to 8 seconds for an answer: longer than the fake's own 5, and shorter than the browser's 10.
 
 ## Fake StayFinder (port 4000)
 
