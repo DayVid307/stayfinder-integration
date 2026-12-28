@@ -19,11 +19,11 @@ class Notification:
 
 
 class InvalidNotification(Exception):
-    """A parameter is missing, or the order ID is empty. Reply 400."""
+    """A parameter is missing, or the order ID is empty. Reply 400. The message is safe to show."""
 
 
 class InvalidSignature(Exception):
-    """The signature is wrong. Reply 403."""
+    """The signature is wrong. Reply 403. The message is safe to log."""
 
 
 class Partner(ABC):
