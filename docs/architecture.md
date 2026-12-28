@@ -141,7 +141,24 @@ Performance per surface: offers shown, offers clicked (distinct `shown_id`), boo
 | `POST /api/notifications` | Sends custom `subid`, `order_id`, `amount`, `currency`. `sig` is computed unless given, so a bad signature can be tested |
 | `POST /api/notifications/{id}/resend` | Sends the same values again |
 
-It cuts `subid` to 64 characters and doesn't retry by itself. A failed send still shows the booking as confirmed, and is recorded as failed.
+It cuts the link's `subid` to 64 characters and doesn't retry by itself. A failed send still shows the booking as confirmed, and is recorded as failed. A double click or refresh on the same search page never books twice.
+
+`GET /api/notifications` returns `{"notifications": [entry, ...]}`, newest first. Both POST routes return the new entry, and reply 200 once the attempt is recorded, even if our backend refused it. An `entry`:
+
+```json
+{"id": 2, "resend_of": 1,
+ "subid": "k3J…", "order_id": "SF-9f2c41ab07de", "amount": "275.00", "currency": "EUR", "sig": "e766…",
+ "target": "http://localhost:3000/partners/stayfinder/notification",
+ "created_at": "2026-12-28T10:15:00.000000Z",
+ "status_code": 200, "response_body": "…", "error": null}
+```
+
+- One entry is one attempt. A re-send adds an entry, copies the values and `sig` exactly, and sets `resend_of`.
+- `status_code` 200 means accepted. `error` is set when no answer came. If both are null, there is no result yet.
+- Custom values go out as typed. The four values must be in the JSON; `null` leaves that parameter out of the request, and `""` sends it empty.
+- Every value, including `response_body`, is untrusted text. Never insert it as HTML.
+
+Its own tables are `orders` and `notifications`.
 
 ## Settings
 
