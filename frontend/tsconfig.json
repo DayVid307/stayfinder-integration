@@ -11,7 +11,7 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
-    "types": [],
+    "types": ["vite/client"], // allows importing CSS files
     "noEmit": true
   },
   "include": ["src", "vitest.config.ts"]
