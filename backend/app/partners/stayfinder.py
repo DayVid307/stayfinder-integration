@@ -6,6 +6,8 @@ from app.partners.base import Details, Notification, Partner
 
 
 class StayFinder(Partner):
+    detail_names = frozenset({"dest", "checkin", "checkout", "adults"})
+
     def __init__(self, base_url: str, affiliate_id: str, secret: str) -> None:
         self._base_url = base_url
         self._affiliate_id = affiliate_id
