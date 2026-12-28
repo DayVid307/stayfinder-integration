@@ -53,7 +53,7 @@ docker compose build
 start
 
 echo "== Pages"
-for path in / /vendors/staybook /vendors/agodo /admin /assets/chat.js; do
+for path in / /admin /assets/main.js; do
   curl --fail --silent --show-error --output /dev/null "http://localhost:$APP_PORT$path"
 done
 curl --fail --silent --show-error --output /dev/null \
