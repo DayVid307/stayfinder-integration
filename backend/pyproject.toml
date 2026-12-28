@@ -11,6 +11,7 @@ select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
+explicit_package_bases = true  # allows a conftest.py in each test folder
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
