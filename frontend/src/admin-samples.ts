@@ -12,6 +12,7 @@ export const click: Click = {
     partner: "stayfinder",
     surface: "site",
     vendor_domain: "staybook.example",
+    user_id: "user-1",
     details: { dest: "Rome" },
     created_at: "2026-12-28T10:14:00.000000Z",
   },

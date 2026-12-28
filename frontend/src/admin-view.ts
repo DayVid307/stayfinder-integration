@@ -84,6 +84,7 @@ function offerCell(offer: Offer): HTMLElement {
   return cell(
     line(`${place}, ${offer.offer_id}`),
     element("code", "", offer.shown_id),
+    line(`User ${offer.user_id}`),
     details(offer.details),
     muted(formatTime(offer.created_at)),
   );

@@ -25,6 +25,7 @@ test("a booking row shows its click and the offer", () => {
   expect(clickCell).toContain("2026-12-28 10:15:00 UTC");
   expect(offerCell).toContain("Website staybook.example");
   expect(offerCell).toContain("shown-1");
+  expect(offerCell).toContain("User user-1");
 });
 
 test("repeats, conflicts and unlinked bookings are labeled", () => {
@@ -73,7 +74,7 @@ test("a notification shows its origin, and left out and empty values", () => {
 
 test("every value is inserted as text, never as HTML", () => {
   const details = { [HTML]: HTML };
-  const offer = { ...click.offer, shown_id: HTML, offer_id: HTML, vendor_domain: HTML, details };
+  const offer = { ...click.offer, shown_id: HTML, offer_id: HTML, vendor_domain: HTML, user_id: HTML, details };
   const badClick = { ...click, id: HTML, details, offer };
   const values = { subid: HTML, amount: HTML, currency: HTML };
   const badBooking = {
