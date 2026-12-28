@@ -56,9 +56,9 @@ def frontend_dir(tmp_path: Path) -> Path:
     """Stand-in pages, so backend tests don't need the frontend build."""
     folder = tmp_path / "frontend"
     (folder / "assets").mkdir(parents=True)
-    for name in ("index", "vendor", "admin"):
+    for name in ("index", "admin"):
         (folder / f"{name}.html").write_text(f"{name} page")
-    (folder / "assets" / "chat.js").write_text("// chat")
+    (folder / "assets" / "main.js").write_text("// main")
     return folder
 
 

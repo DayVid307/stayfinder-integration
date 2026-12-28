@@ -1,8 +1,7 @@
-import { element } from "../shared/dom";
-
 /** An invented hotel site. `parameters` are the names it uses in its own addresses. */
-interface SampleSite {
+export interface SampleSite {
   name: string;
+  color: string;
   slogan: string;
   host: string;
   parameters: { city: string; arrival: string; departure: string; guests: string };
@@ -10,9 +9,10 @@ interface SampleSite {
   hotels: { name: string; description: string; price: string }[];
 }
 
-export const SAMPLE_SITES: Record<string, SampleSite> = {
-  staybook: {
+export const SAMPLE_SITES: SampleSite[] = [
+  {
     name: "StayBook",
+    color: "#0f5f56",
     slogan: "Book your next stay",
     host: "www.staybook.example",
     parameters: { city: "city", arrival: "from", departure: "to", guests: "guests" },
@@ -23,8 +23,9 @@ export const SAMPLE_SITES: Record<string, SampleSite> = {
       { name: "The Seven Steps", description: "Rooftop bar and city views", price: "€189 per night" },
     ],
   },
-  agodo: {
+  {
     name: "Agodo",
+    color: "#8a2b52",
     slogan: "Rooms everywhere, every day",
     host: "www.agodo.example",
     parameters: { city: "place", arrival: "arrive", departure: "leave", guests: "adults" },
@@ -35,38 +36,26 @@ export const SAMPLE_SITES: Record<string, SampleSite> = {
       { name: "Pousada Azul", description: "Small guesthouse with a garden", price: "€61 per night" },
     ],
   },
-};
+];
 
 /** The address this search would have on the real site. Its dates are always after `today`. */
-export function sampleAddress({ host, parameters, search }: SampleSite, today: Date): string {
+export function sampleAddress(site: SampleSite, today: Date): string {
+  const { host, parameters, search } = site;
+  const { arrival, departure } = searchDates(site, today);
   const query = new URLSearchParams({
     [parameters.city]: search.city,
-    [parameters.arrival]: dateAfter(today, search.daysAhead),
-    [parameters.departure]: dateAfter(today, search.daysAhead + search.nights),
+    [parameters.arrival]: arrival,
+    [parameters.departure]: departure,
     [parameters.guests]: String(search.guests),
   });
   return `https://${host}/search?${query}`;
 }
 
-/** The site's page content: a header, the search and its results. */
-export function createSamplePage({ name, slogan, search, hotels }: SampleSite, today: Date): Node[] {
-  const arrival = dateAfter(today, search.daysAhead);
-  const departure = dateAfter(today, search.daysAhead + search.nights);
-  const results = hotels.map((hotel) =>
-    element(
-      "li",
-      "",
-      element("h3", "", hotel.name),
-      element("p", "", hotel.description),
-      element("strong", "", hotel.price),
-    ),
-  );
-  return [
-    element("header", "", element("h1", "", name), element("p", "", slogan)),
-    element("h2", "", `Hotels in ${search.city}`),
-    element("p", "", `${arrival} to ${departure}, ${search.guests} guests`),
-    element("ul", "", ...results),
-  ];
+export function searchDates({ search }: SampleSite, today: Date) {
+  return {
+    arrival: dateAfter(today, search.daysAhead),
+    departure: dateAfter(today, search.daysAhead + search.nights),
+  };
 }
 
 /** YYYY-MM-DD, counted from the user's own date. UTC has no clock changes, so no day is skipped. */
