@@ -8,7 +8,6 @@ from fastapi.testclient import TestClient
         ("/", "index page"),
         ("/vendors/staybook", "vendor page"),
         ("/vendors/agodo", "vendor page"),
-        ("/vendors/tripnest", "vendor page"),
         ("/admin", "admin page"),
         ("/assets/chat.js", "// chat"),
     ],

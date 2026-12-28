@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 from app.services import ServicesDep
 
 FRONTEND_DIR = Path(__file__).parents[2] / "frontend" / "dist"
-VENDORS = {"staybook", "agodo", "tripnest"}
+VENDORS = {"staybook", "agodo"}
 
 
 def create_router(frontend_dir: Path) -> APIRouter:
