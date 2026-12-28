@@ -60,6 +60,8 @@ Request logs contain only method, path and status. Query strings carry signature
 | `POST /api/test-tools/notifications` | Send one with custom values |
 | `POST /api/test-tools/notifications/{id}/resend` | Send one again |
 
+Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 1 to 2000, `offer_id` up to 100, `domain` up to 253, and `details` up to 20 entries with values up to 200. Anything else gets a 422.
+
 `Card`:
 
 ```json
@@ -79,7 +81,7 @@ Request logs contain only method, path and status. Query strings carry signature
 ## Offer behavior
 
 - **Chat matching** ignores case, surrounding spaces and repeated spaces. It sits behind one function, so an AI can replace it.
-- **Domain matching:** the host equals the listed domain or is a subdomain of it. `notstaybook.example` does not match `staybook.example`.
+- **Domain matching:** the host equals the listed domain or is a subdomain of it. `notstaybook.example` does not match `staybook.example`. This rule runs in the browser only.
 - **Site privacy:** the browser sends the matched domain and mapped details, never the full address. `domain` is the listed domain exactly as `/api/site-rules` gave it, not the page's host. The backend checks it again against the current rules, and replies with no offer if anything no longer matches.
 - **Several matches:** the highest `priority` that passes its limits wins. In chat the backend picks it. On sites the browser asks for its matches one at a time, in priority order, until it gets a card.
 - **`share_of_users`:** a stable hash of offer ID and user ID, so a user's answer doesn't change between requests.

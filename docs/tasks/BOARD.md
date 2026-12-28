@@ -6,7 +6,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | --- | --- | --- | --- |
 | T01 Project skeleton | none | done | [1](https://github.com/DayVid307/stayfinder-integration/pull/1) |
 | T09 Architecture diagram | T01 | done | [2](https://github.com/DayVid307/stayfinder-integration/pull/2) |
-| T02 Offer rules and chat/site API | T01 | building | |
+| T02 Offer rules and chat/site API | T01 | ready to merge | [5](https://github.com/DayVid307/stayfinder-integration/pull/5) |
 | T03 Clicks and booking notifications | T01 | ready to merge | [3](https://github.com/DayVid307/stayfinder-integration/pull/3) |
 | T04 Fake StayFinder | T01 | ready to merge | [4](https://github.com/DayVid307/stayfinder-integration/pull/4) |
 | T05 Chat panel and offer card | T02, T03 | todo | |
@@ -102,5 +102,6 @@ An automated test of the full flow in the running container, and the README the 
 
 Done when:
 - the walkthrough was followed from a clean clone and matches what appears
+- an invalid offers file at startup stops the app with one clear message, not a long traceback
 - every README item in `brief.md` is covered
 - the architecture diagram matches the finished code, with its "not built yet" note removed
