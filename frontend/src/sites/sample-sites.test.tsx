@@ -1,8 +1,10 @@
 import { expect, test } from "vitest";
-import { createSamplePage, SAMPLE_SITES, sampleAddress } from "./sample-sites";
+import { renderWithTheme } from "../shared/test-render";
+import { SamplePage } from "./sample-page";
+import { SAMPLE_SITES, sampleAddress } from "./sample-sites";
 
-const staybook = SAMPLE_SITES.staybook!;
-const agodo = SAMPLE_SITES.agodo!;
+const staybook = SAMPLE_SITES.find((site) => site.name === "StayBook")!;
+const agodo = SAMPLE_SITES.find((site) => site.name === "Agodo")!;
 const at = (year: number, month: number, day: number, hour = 12) => new Date(year, month - 1, day, hour);
 
 test("each site uses its own address and names", () => {
@@ -28,7 +30,7 @@ test.each([
 });
 
 test("the page shows the same search as its address", () => {
-  document.body.replaceChildren(...createSamplePage(agodo, at(2027, 1, 8)));
+  renderWithTheme(<SamplePage site={agodo} today={at(2027, 1, 8)} />);
   expect(document.querySelector("h1")?.textContent).toBe("Agodo");
   expect(document.querySelector("h2")?.textContent).toBe("Hotels in São Paulo");
   expect(document.body.textContent).toContain("2027-01-29 to 2027-01-31, 2 guests");
