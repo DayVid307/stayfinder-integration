@@ -75,7 +75,7 @@ flowchart TB
 - **Thin arrows** are requests from the user's browser. **Thick arrows** are requests from one server to the other. **Dotted arrows** stay inside one side.
 - An arrow starts at the part that acts. Arrow 2 is the only reply drawn: it answers the click.
 - **1 to 4 follow one booking.** We save the click under a random ID and redirect the browser to StayFinder with that ID, called `subid`. After the booking, StayFinder's server sends the same `subid` to our server, so we can link the booking to the click.
-- **Neither side can touch the other's database.** They exchange data only over HTTP.
+- **Neither side uses the other's database.** They exchange data only over HTTP.
 - **Both servers share one process and one container here**, started by `backend/run.py`. A real partner would run its own server elsewhere.
 - **Test-only parts** are the whole StayFinder box, `test_tools/` and the notification controls on the admin page. The real StayFinder would replace the fake.
 - Folders are inside `backend/app/`. The fake is `backend/fake_stayfinder/`. Settings are read once at startup, and other parts of each server use them too. [Architecture and contracts](architecture.md#settings) lists them all.
