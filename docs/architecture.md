@@ -10,7 +10,10 @@ backend/
   app/                  our product's backend (port 3000)
     server.py           creates the app and includes every route
     settings.py         environment variables
+    services.py         what every route receives: settings, database, HTTP client, partners
     db.py               SQLite connection and schema
+    pages.py            the built pages and the health check
+    clock.py, ids.py    UTC times; random IDs
     offers/             offer models, config loading, matching, limits, routes
     partners/           partner interface, one module per partner, click and notification routes
     admin/              data for the admin page
