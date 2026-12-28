@@ -25,7 +25,7 @@ frontend/               React and TypeScript, built into static files served on 
   src/chat/             chat panel
   src/sites/            sample sites, address matching, offer popup
   src/admin/            admin page
-  src/shared/           used by more than one page: API calls, offer card, small helpers
+  src/shared/           used by more than one page: theme, API calls, offer card, small helpers
 config/offers.yaml      offer rules, edited by the product team
 scripts/docker_smoke.sh checks the Docker setup
 Makefile                setup, check, run, smoke
