@@ -73,10 +73,14 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 ```
 
 - `value` is `null` when missing. The card asks for it and enables the button only when required details are filled.
+- Filled details stay editable, because prepared dates are only a guess. The title doesn't change while the user types.
+- The card checks only the type and that required details are filled. If the partner's rules refuse the click, the new tab shows the 400 page and the card is still there to correct.
 - If a title placeholder has no value, use "your " plus the lowercase label: "Hotels in your city".
 - The button is a normal link to `/go/{shown_id}` that opens a new tab, with every detail in the query string.
 
 **Detail values are always strings**, in the API, the code and the stored JSON: dates as `YYYY-MM-DD`, numbers as `"2"`.
+
+**User and conversation IDs.** The chat page makes both on every load. It keeps the user ID in `localStorage`, where vendor pages read it; a vendor page opened first creates it. A vendor page makes its own conversation ID on each load, because no chat is involved.
 
 ## Offer behavior
 
