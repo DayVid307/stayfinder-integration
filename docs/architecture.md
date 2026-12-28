@@ -86,7 +86,7 @@ Request logs contain only method, path and status. Query strings carry signature
 - **`max_per_user_per_day`** counts offers shown, across chat and sites, per UTC day.
 - **Limits apply when showing.** A card already shown stays clickable, even if the offer is then disabled.
 - **Prepared or vendor details that fail validation** (such as a past date) are treated as missing, so the card asks for them.
-- **An invalid click** gets a short 400 page and saves nothing. If saving a click fails, the user gets a 500 and isn't redirected, because the booking could never be linked.
+- **An invalid click** (an unknown `shown_id`, or a missing, unusable, repeated or unknown detail) gets a short 400 page and saves nothing. If saving a click fails, the user gets a 500 and isn't redirected, because the booking could never be linked.
 - **Every click gets its own ID,** so the redirect is sent with `Cache-Control: no-store`.
 - **Config reload:** a request re-reads the file if 10 seconds have passed since the last check. An invalid edit keeps the last good version and logs an error. So does a file that is missing or empty for a moment during a save, which happens with Docker on a Mac. At startup, an invalid file stops the app.
 
@@ -111,6 +111,7 @@ StayFinder rules: checkout after check-in, adults 1 to 99, city at most 100 char
 | Same `order_id`, different values | First values kept, conflict recorded, warning logged. `times_received` doesn't change | 200 |
 | Wrong signature | Nothing, warning logged | 403 |
 | Missing or empty `order_id`, or a missing or repeated parameter | Nothing | 400 |
+| Unknown partner in the address | Nothing | 404 |
 | Database failure | Nothing | 500, so StayFinder retries |
 
 - Compare signatures in constant time.
@@ -138,7 +139,7 @@ Performance per surface: offers shown, offers clicked (distinct `shown_id`), boo
 | Route | Purpose |
 | --- | --- |
 | `GET /healthz` | 200 when ready |
-| `GET /search` | Prefilled page with a book button; 400 if a parameter is missing |
+| `GET /search` | Prefilled page with a book button; 400 if a parameter is missing or unusable. Accepts past dates and any `aff` |
 | `POST /book` | Saves the order, sends the notification, shows a confirmation |
 | `GET /api/notifications` | Every notification sent, with values, target and response |
 | `POST /api/notifications` | Sends custom `subid`, `order_id`, `amount`, `currency`. `sig` is computed unless given, so a bad signature can be tested |

@@ -7,8 +7,8 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T01 Project skeleton | none | done | [1](https://github.com/DayVid307/stayfinder-integration/pull/1) |
 | T09 Architecture diagram | T01 | done | [2](https://github.com/DayVid307/stayfinder-integration/pull/2) |
 | T02 Offer rules and chat/site API | T01 | building | |
-| T03 Clicks and booking notifications | T01 | building | |
-| T04 Fake StayFinder | T01 | building | |
+| T03 Clicks and booking notifications | T01 | ready to merge | [3](https://github.com/DayVid307/stayfinder-integration/pull/3) |
+| T04 Fake StayFinder | T01 | ready to merge | [4](https://github.com/DayVid307/stayfinder-integration/pull/4) |
 | T05 Chat panel and offer card | T02, T03 | todo | |
 | T06 Vendor pages and on-site offer | T05 | todo | |
 | T07 Admin page | T03, T04 | todo | |
