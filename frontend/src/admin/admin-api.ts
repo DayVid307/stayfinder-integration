@@ -1,6 +1,6 @@
 /** What the admin page receives and sends. The formats are described in docs/architecture.md. */
 
-import { HttpError, requestJson } from "./http";
+import { HttpError, requestJson } from "../shared/http";
 
 export type Details = Record<string, string>;
 

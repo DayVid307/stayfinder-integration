@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import type { Card, SiteRule } from "./api";
+import type { Card, SiteRule } from "../shared/api";
 import { showSiteOffer } from "./site-offer";
 
 // The network is the only thing replaced, so these tests see exactly what is sent.

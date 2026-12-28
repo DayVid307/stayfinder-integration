@@ -1,4 +1,4 @@
-import { getSiteRules, type SiteRule } from "./api";
+import { getSiteRules, type SiteRule } from "../shared/api";
 
 export const SITE_RULES_MAX_AGE_MS = 60_000;
 const STORAGE_KEY = "site_rules";

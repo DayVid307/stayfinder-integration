@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SiteRule } from "./api";
+import type { SiteRule } from "../shared/api";
 import { findMatches } from "./site-matching";
 
 // The vendors from config/offers.yaml.

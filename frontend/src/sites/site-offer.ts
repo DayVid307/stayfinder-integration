@@ -1,7 +1,7 @@
-import { requestSiteOffer } from "./api";
-import { createOfferCard } from "./card";
-import { element } from "./dom";
-import { currentUserId, newId } from "./ids";
+import { requestSiteOffer } from "../shared/api";
+import { createOfferCard } from "../shared/card";
+import { element } from "../shared/dom";
+import { currentUserId, newId } from "../shared/ids";
 import { findMatches } from "./site-matching";
 import { currentSiteRules } from "./site-rules";
 

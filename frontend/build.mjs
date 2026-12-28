@@ -4,11 +4,12 @@ import { build } from "esbuild";
 
 await rm("dist", { recursive: true, force: true });
 await build({
-  entryPoints: ["src/chat.ts", "src/vendor.ts", "src/admin.ts"],
+  entryPoints: ["src/chat/chat.ts", "src/sites/vendor.ts", "src/admin/admin.ts"],
   bundle: true,
   format: "esm",
   target: "es2022",
   sourcemap: true,
   outdir: "dist/assets",
+  entryNames: "[name]", // the pages load /assets/chat.js, not /assets/chat/chat.js
 });
 await cp("public", "dist", { recursive: true });

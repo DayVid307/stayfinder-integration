@@ -1,4 +1,4 @@
-import type { SiteMatch, SiteRule } from "./api";
+import type { SiteMatch, SiteRule } from "../shared/api";
 
 /**
  * Finds the offers that fit an address, highest priority first. This runs in the browser so

@@ -1,7 +1,7 @@
 /** Turns our own data into table rows. element() inserts every value as text, never as HTML. */
 
 import type { Booking, Click, Details, Offer, Overview, Performance } from "./admin-api";
-import { element } from "./dom";
+import { element } from "../shared/dom";
 
 export function performanceRows({ chat, site }: Overview["performance"]): HTMLElement[] {
   return [performanceRow("Chat", chat), performanceRow("Websites", site)];
