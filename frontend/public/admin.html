@@ -5,9 +5,136 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Admin</title>
     <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="stylesheet" href="/assets/admin.css" />
     <script type="module" src="/assets/admin.js"></script>
   </head>
-  <body>
-    <main></main>
+  <body class="admin">
+    <header>
+      <h1>Admin</h1>
+      <a href="/">Chat</a>
+      <button type="button" id="refresh">Refresh</button>
+    </header>
+    <main>
+      <p id="overview-problem" class="problem" role="alert" hidden></p>
+      <div id="overview">
+        <section>
+          <h2>Performance</h2>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Where</th>
+                  <th>Offers shown</th>
+                  <th>Offers clicked</th>
+                  <th>Bookings</th>
+                  <th>Click rate</th>
+                  <th>Booking rate</th>
+                </tr>
+              </thead>
+              <tbody id="performance"></tbody>
+            </table>
+          </div>
+          <p class="note">
+            Click rate: offers clicked out of offers shown. Booking rate: clicked offers that led to at least
+            one booking.
+          </p>
+          <p>Bookings not linked to a click: <strong id="unlinked"></strong></p>
+        </section>
+
+        <section>
+          <h2>Bookings</h2>
+          <p class="note">Each row leads from the booking to its click and the offer that was shown.</p>
+          <p id="bookings-summary"></p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking</th>
+                  <th>Notes</th>
+                  <th>Click</th>
+                  <th>Offer shown</th>
+                </tr>
+              </thead>
+              <tbody id="bookings"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>Clicks</h2>
+          <p id="clicks-summary"></p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Click</th>
+                  <th>Offer shown</th>
+                  <th>Bookings</th>
+                </tr>
+              </thead>
+              <tbody id="clicks"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section>
+        <h2>StayFinder controls</h2>
+        <p class="note">For testing only. A real partner would not offer these.</p>
+
+        <h3>Send a notification</h3>
+        <form id="custom" autocomplete="off">
+          <div class="field">
+            <label for="subid">subid</label>
+            <input id="subid" name="subid" value="unknown-click" />
+            <label><input type="checkbox" name="subid-left-out" /> Leave out</label>
+          </div>
+          <div class="field">
+            <label for="order_id">order_id</label>
+            <input id="order_id" name="order_id" value="TEST-1" />
+            <label><input type="checkbox" name="order_id-left-out" /> Leave out</label>
+          </div>
+          <div class="field">
+            <label for="amount">amount</label>
+            <input id="amount" name="amount" value="412.50" />
+            <label><input type="checkbox" name="amount-left-out" /> Leave out</label>
+          </div>
+          <div class="field">
+            <label for="currency">currency</label>
+            <input id="currency" name="currency" value="EUR" />
+            <label><input type="checkbox" name="currency-left-out" /> Leave out</label>
+          </div>
+          <div class="field">
+            <label for="signature">Signature</label>
+            <select id="signature" name="signature">
+              <option value="correct">Correct</option>
+              <option value="typed">Typed by hand</option>
+              <option value="left-out">Left out</option>
+            </select>
+            <input name="sig" aria-label="Signature to send" value="wrong-signature" />
+          </div>
+          <button type="submit">Send</button>
+          <span class="note">Values are sent exactly as typed. An empty box is sent as an empty value.</span>
+        </form>
+
+        <h3>Sent notifications</h3>
+        <p class="note">Every attempt, newest first. "Copy to form" lets you change a value before sending.</p>
+        <p id="notifications-problem" class="problem" role="alert" hidden></p>
+        <div id="sent" class="scroll tall">
+          <table>
+            <thead>
+              <tr>
+                <th>Attempt</th>
+                <th>Result</th>
+                <th>Values</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="notifications"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <p id="status" role="status"></p>
   </body>
 </html>
