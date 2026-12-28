@@ -12,7 +12,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T05 Chat panel and offer card | T02, T03 | done | [6](https://github.com/DayVid307/stayfinder-integration/pull/6) |
 | T06 Vendor pages and on-site offer | T05 | done | [9](https://github.com/DayVid307/stayfinder-integration/pull/9) |
 | T07 Admin page | T03, T04 | done | [7](https://github.com/DayVid307/stayfinder-integration/pull/7) |
-| T10 Sites open inside the mock browser | T06 | building | |
+| T10 Sites open inside the mock browser | T06 | ready to merge | [10](https://github.com/DayVid307/stayfinder-integration/pull/10) |
 | T08 End-to-end check and README | all, including T09 and T10 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
