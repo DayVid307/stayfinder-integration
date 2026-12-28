@@ -12,6 +12,7 @@ import app.partners.routes
 import app.test_tools.routes
 from app import pages
 from app.db import Database
+from app.offers.store import OffersStore
 from app.partners.base import Partner
 from app.partners.registry import create_partners
 from app.services import Services
@@ -29,13 +30,16 @@ def create_app(
     async def lifespan(server: FastAPI) -> AsyncIterator[None]:
         db = Database(settings.database_path)
         db.create_schema()
+        active_partners = create_partners(settings) if partners is None else partners
+        offers = OffersStore(settings.offers_file, active_partners)
         # trust_env=False: a proxy set on the machine must not intercept calls to localhost.
         async with httpx.AsyncClient(timeout=5, trust_env=False) as http:
             server.state.services = Services(
                 settings=settings,
                 db=db,
                 http=http,
-                partners=create_partners(settings) if partners is None else partners,
+                partners=active_partners,
+                offers=offers,
             )
             yield
 

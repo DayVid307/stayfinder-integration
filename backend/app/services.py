@@ -8,6 +8,7 @@ import httpx
 from fastapi import Depends, Request
 
 from app.db import Database
+from app.offers.store import OffersStore
 from app.partners.base import Partner
 from app.settings import Settings
 
@@ -18,6 +19,7 @@ class Services:
     db: Database
     http: httpx.AsyncClient
     partners: Mapping[str, Partner]
+    offers: OffersStore
 
 
 def get_services(request: Request) -> Services:
