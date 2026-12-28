@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    ports:
+      # Reachable from this computer only: the admin and test tools have no login.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${FAKE_PORT:-4000}:4000"
+    environment:
+      HOST: 0.0.0.0 # inside the container; the ports above limit who can connect
+      STAYFINDER_BASE_URL: http://localhost:${FAKE_PORT:-4000} # opened by the browser
+      # The test value published in the assignment, not a real secret.
+      STAYFINDER_SECRET: sf_test_secret_123
+      FAKE_SECRET: sf_test_secret_123
+      DATABASE_PATH: /data/app.db
+      FAKE_DATABASE_PATH: /data/fake_stayfinder.db
+    volumes:
+      # Kept until "docker compose down -v".
+      - data:/data
+      # The whole folder, not just offers.yaml. Many editors save by replacing the file,
+      # and a mounted single file would keep showing the old one.
+      - ${CONFIG_DIR:-./config}:/srv/config:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          from urllib.request import urlopen
+          urlopen("http://127.0.0.1:3000/healthz", timeout=2)
+          urlopen("http://127.0.0.1:4000/healthz", timeout=2)
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 1s
+
+volumes:
+  data:

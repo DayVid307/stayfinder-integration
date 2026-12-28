@@ -1,0 +1,9 @@
+# Only the code goes into the image. config/ is mounted when the container runs.
+*
+!backend
+!frontend
+backend/tests
+**/node_modules
+**/dist
+**/__pycache__
+**/.*_cache
