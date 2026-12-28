@@ -18,6 +18,7 @@ export interface Offer {
   partner: string;
   surface: "chat" | "site";
   vendor_domain: string | null;
+  user_id: string;
   details: Details;
   created_at: string;
 }

@@ -148,7 +148,7 @@ Performance per surface: offers shown, offers clicked (distinct `shown_id`), boo
 - `clicks`: `total` and `rows`, the newest 100, each with its `offer`
 - `bookings`: `total`, `repeated`, `conflicts` and `rows`, the newest 100, each with its `click` and that click's `offer`, or `click: null` if not linked
 
-Counts always cover everything, not only the rows returned. User and conversation IDs are left out, because the page doesn't need them.
+Counts always cover everything, not only the rows returned. Each offer includes its user ID, so a booking can be followed back to the user. Conversation IDs are left out.
 
 The test-tool routes pass JSON to the fake unchanged, and pass back its 200, 404 and 422 replies. If the fake can't be reached or answers anything else, they reply 502 with `{"detail": "…"}`. They wait up to 8 seconds for an answer: longer than the fake's own 5, and shorter than the browser's 10.
 

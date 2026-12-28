@@ -30,7 +30,7 @@ FROM per_offer WHERE surface = ?
 CLICK_COLUMNS = """
     clicks.id AS click_id, clicks.created_at AS clicked_at, clicks.details AS click_details,
     offers_shown.id AS shown_id, offers_shown.offer_id, offers_shown.partner AS offer_partner,
-    offers_shown.surface, offers_shown.vendor_domain,
+    offers_shown.surface, offers_shown.vendor_domain, offers_shown.user_id,
     offers_shown.details AS shown_details, offers_shown.created_at AS shown_at
 """
 
@@ -125,6 +125,7 @@ def _click(row: sqlite3.Row) -> dict[str, Any]:
             "partner": row["offer_partner"],
             "surface": row["surface"],
             "vendor_domain": row["vendor_domain"],
+            "user_id": row["user_id"],
             "details": json.loads(row["shown_details"]),
             "created_at": row["shown_at"],
         },

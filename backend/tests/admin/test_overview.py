@@ -140,6 +140,7 @@ def test_booking_leads_to_its_click_and_offer(client: TestClient, data: Data) ->
             "partner": "stayfinder",
             "surface": "site",
             "vendor_domain": "staybook.example",
+            "user_id": "user-1",
             "details": {"dest": "Rome"},
             "created_at": "2026-12-28T10:00:00.000001Z",
         },
