@@ -8,8 +8,40 @@ from pathlib import Path
 
 LOCK_TIMEOUT_SECONDS = 5
 
-# T04 adds the tables for orders and sent notifications.
-SCHEMA = ""
+SCHEMA = """
+-- One row per attempt to send. A re-send adds a row, so every result stays visible.
+-- A null value was left out of the request on purpose, to test our handling.
+CREATE TABLE IF NOT EXISTS notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    resend_of INTEGER REFERENCES notifications (id),
+    subid TEXT,
+    order_id TEXT,
+    amount TEXT,
+    currency TEXT,
+    sig TEXT,
+    target TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    -- The result. All three stay null until there is one.
+    status_code INTEGER,
+    response_body TEXT,
+    error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+    order_id TEXT PRIMARY KEY,
+    booking_key TEXT NOT NULL UNIQUE,  -- one per opened search page, so a double click can't book twice
+    dest TEXT NOT NULL,
+    checkin TEXT NOT NULL,
+    checkout TEXT NOT NULL,
+    adults INTEGER NOT NULL,
+    aff TEXT NOT NULL,
+    subid TEXT NOT NULL,
+    amount TEXT NOT NULL,
+    currency TEXT NOT NULL,
+    notification_id INTEGER NOT NULL REFERENCES notifications (id),
+    created_at TEXT NOT NULL
+);
+"""
 
 
 class Database:

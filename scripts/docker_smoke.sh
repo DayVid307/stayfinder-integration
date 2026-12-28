@@ -56,7 +56,8 @@ echo "== Pages"
 for path in / /vendors/staybook /vendors/agodo /vendors/tripnest /admin /assets/chat.js; do
   curl --fail --silent --show-error --output /dev/null "http://localhost:$APP_PORT$path"
 done
-curl --fail --silent --show-error --output /dev/null "http://localhost:$FAKE_PORT/search"
+curl --fail --silent --show-error --output /dev/null \
+  "http://localhost:$FAKE_PORT/search?dest=Rome&checkin=2027-01-08&checkout=2027-01-10&adults=2&aff=AFF-7731&subid=smoke"
 
 echo "== Offers file: edited in place, then replaced"
 sed 's/max_per_user_per_day: 20/max_per_user_per_day: 7/' config/offers.yaml >"$CONFIG_DIR/offers.yaml"
