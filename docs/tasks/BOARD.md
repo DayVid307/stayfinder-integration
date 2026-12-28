@@ -6,12 +6,12 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | --- | --- | --- | --- |
 | T01 Project skeleton | none | done | [1](https://github.com/DayVid307/stayfinder-integration/pull/1) |
 | T09 Architecture diagram | T01 | done | [2](https://github.com/DayVid307/stayfinder-integration/pull/2) |
-| T02 Offer rules and chat/site API | T01 | ready to merge | [5](https://github.com/DayVid307/stayfinder-integration/pull/5) |
-| T03 Clicks and booking notifications | T01 | ready to merge | [3](https://github.com/DayVid307/stayfinder-integration/pull/3) |
-| T04 Fake StayFinder | T01 | ready to merge | [4](https://github.com/DayVid307/stayfinder-integration/pull/4) |
-| T05 Chat panel and offer card | T02, T03 | todo | |
+| T02 Offer rules and chat/site API | T01 | done | [5](https://github.com/DayVid307/stayfinder-integration/pull/5) |
+| T03 Clicks and booking notifications | T01 | done | [3](https://github.com/DayVid307/stayfinder-integration/pull/3) |
+| T04 Fake StayFinder | T01 | done | [4](https://github.com/DayVid307/stayfinder-integration/pull/4) |
+| T05 Chat panel and offer card | T02, T03 | planning | |
 | T06 Vendor pages and on-site offer | T05 | todo | |
-| T07 Admin page | T03, T04 | todo | |
+| T07 Admin page | T03, T04 | planning | |
 | T08 End-to-end check and README | all, including T09 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
