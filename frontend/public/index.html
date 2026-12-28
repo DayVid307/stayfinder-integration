@@ -3,17 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Chat</title>
+    <title>AI browser</title>
     <link rel="stylesheet" href="/assets/styles.css" />
     <script type="module" src="/assets/chat.js"></script>
   </head>
-  <body>
-    <main></main>
-    <nav>
-      <a href="/vendors/staybook">StayBook</a>
-      <a href="/vendors/agodo">Agodo</a>
-      <a href="/vendors/tripnest">TripNest</a>
-      <a href="/admin">Admin</a>
-    </nav>
+  <body class="chat-page">
+    <main>
+      <h1>New tab</h1>
+      <p>This stands in for the page open in the browser. The assistant is in the side panel.</p>
+      <nav aria-label="Pages to visit">
+        <a href="/vendors/staybook" target="_blank" rel="noopener">StayBook</a>
+        <a href="/vendors/agodo" target="_blank" rel="noopener">Agodo</a>
+        <a href="/vendors/tripnest" target="_blank" rel="noopener">TripNest</a>
+        <a href="/admin" target="_blank" rel="noopener">Admin</a>
+      </nav>
+    </main>
+    <aside aria-label="Assistant"></aside>
   </body>
 </html>

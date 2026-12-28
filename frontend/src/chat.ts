@@ -1,3 +1,4 @@
-import { showPlaceholder } from "./placeholder";
+import { createChatPanel } from "./chat-panel";
+import { newId, startNewUser } from "./ids";
 
-showPlaceholder("Chat panel");
+document.querySelector("aside")?.append(createChatPanel(startNewUser(), newId()));
