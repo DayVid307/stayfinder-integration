@@ -1,0 +1,90 @@
+/* Sample vendor pages: address bar on top, the vendor's page, and our offer panel beside it */
+.vendor-page {
+  --site-color: #0f5f56;
+  display: grid;
+  grid-template-columns: 1fr auto; /* the second column is empty until there is an offer */
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  margin: 0;
+  color: #1c2330;
+}
+
+.vendor-page.agodo {
+  --site-color: #8a2b52;
+}
+
+.address-bar {
+  grid-column: 1 / -1;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #c5cad3;
+  background: #e3e6eb;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* The vendor's page */
+.vendor-page main {
+  min-width: 0;
+}
+
+.vendor-page main > * {
+  margin: 1rem 2rem;
+}
+
+.vendor-page main > header {
+  margin: 0;
+  padding: 1.25rem 2rem;
+  background: var(--site-color);
+  color: #fff;
+}
+
+.vendor-page header h1,
+.vendor-page header p {
+  margin: 0;
+}
+
+.vendor-page ul {
+  padding: 0;
+  list-style: none;
+}
+
+.vendor-page li {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #c5cad3;
+  border-left: 6px solid var(--site-color);
+  border-radius: 6px;
+}
+
+.vendor-page li h3,
+.vendor-page li p {
+  margin: 0 0 0.4rem;
+}
+
+/* Our panel */
+.offer-panel {
+  box-sizing: border-box;
+  width: 380px;
+  padding: 1rem;
+  border-left: 1px solid #c5cad3;
+  background: #f4f5f8;
+}
+
+.offer-panel > p {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* Narrow window: the panel goes below the vendor's page */
+@media (max-width: 760px) {
+  .vendor-page {
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 100%;
+  }
+
+  .offer-panel {
+    width: 100%;
+    border-top: 1px solid #c5cad3;
+    border-left: 0;
+  }
+}

@@ -34,3 +34,37 @@ export function sendMessage(
 ): Promise<ChatReply> {
   return requestJson("/api/chat", { user_id: userId, conversation_id: conversationId, message });
 }
+
+/** Where an offer appears on websites. `fields` maps our detail names to the site's URL names. */
+export interface SiteRule {
+  offer_id: string;
+  priority: number;
+  vendors: { domain: string; fields: Record<string, string> }[];
+}
+
+/** An offer that fits a website, with the details found in its address. */
+export interface SiteMatch {
+  offer_id: string;
+  domain: string; // as listed in the rules, not the host that was visited
+  details: Record<string, string>;
+}
+
+export async function getSiteRules(): Promise<SiteRule[]> {
+  const { offers } = await requestJson<{ offers: SiteRule[] }>("/api/site-rules");
+  return offers;
+}
+
+export async function requestSiteOffer(
+  userId: string,
+  conversationId: string,
+  match: SiteMatch,
+): Promise<Card | null> {
+  const { offer } = await requestJson<{ offer: Card | null }>("/api/offers/site", {
+    user_id: userId,
+    conversation_id: conversationId,
+    offer_id: match.offer_id,
+    domain: match.domain,
+    details: match.details,
+  });
+  return offer;
+}
