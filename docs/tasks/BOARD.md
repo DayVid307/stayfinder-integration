@@ -10,7 +10,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T03 Clicks and booking notifications | T01 | done | [3](https://github.com/DayVid307/stayfinder-integration/pull/3) |
 | T04 Fake StayFinder | T01 | done | [4](https://github.com/DayVid307/stayfinder-integration/pull/4) |
 | T05 Chat panel and offer card | T02, T03 | done | [6](https://github.com/DayVid307/stayfinder-integration/pull/6) |
-| T06 Vendor pages and on-site offer | T05 | planning | |
+| T06 Vendor pages and on-site offer | T05 | building | |
 | T07 Admin page | T03, T04 | done | [7](https://github.com/DayVid307/stayfinder-integration/pull/7) |
 | T08 End-to-end check and README | all, including T09 | todo | |
 
