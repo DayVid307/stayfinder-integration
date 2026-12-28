@@ -11,7 +11,8 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T05 Chat panel and offer card | T02, T03 | todo | |
 | T06 Vendor pages and on-site offer | T05 | todo | |
 | T07 Admin page | T03, T04 | todo | |
-| T08 End-to-end check and README | all | todo | |
+| T09 Architecture diagram | T02 to T07 | todo | |
+| T08 End-to-end check and README | all, including T09 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -81,6 +82,17 @@ Done when:
 - a booking can be followed to its click and the offer shown
 - repeats, conflicts and unlinked bookings are visible
 - the page still shows our data when the fake can't be reached
+
+## T09 Architecture diagram
+
+One complete diagram of the components and how they talk to each other, drawn in Mermaid so GitHub displays it and it can be edited as text. It lives in `docs/architecture-diagram.md`, and T08 puts it in the README. The sequence diagram stays in T08.
+
+Done when:
+- it shows the browser pages, both servers and their ports, the modules inside our backend, both databases, `config/offers.yaml` and the environment settings
+- every arrow says what is sent and in which direction, and the browser's calls are distinct from server-to-server calls
+- the boundary between our product and StayFinder is clear, and test-only parts are marked
+- it was checked against the merged code, not only against `architecture.md`
+- it is readable on GitHub in light and dark mode
 
 ## T08 End-to-end check and README
 
