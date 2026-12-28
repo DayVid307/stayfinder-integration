@@ -10,7 +10,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T03 Clicks and booking notifications | T01 | done | [3](https://github.com/DayVid307/stayfinder-integration/pull/3) |
 | T04 Fake StayFinder | T01 | done | [4](https://github.com/DayVid307/stayfinder-integration/pull/4) |
 | T05 Chat panel and offer card | T02, T03 | done | [6](https://github.com/DayVid307/stayfinder-integration/pull/6) |
-| T06 Vendor pages and on-site offer | T05 | building | |
+| T06 Vendor pages and on-site offer | T05 | ready to merge | [9](https://github.com/DayVid307/stayfinder-integration/pull/9) |
 | T07 Admin page | T03, T04 | done | [7](https://github.com/DayVid307/stayfinder-integration/pull/7) |
 | T08 End-to-end check and README | all, including T09 | todo | |
 
@@ -106,4 +106,6 @@ Done when:
 - the walkthrough was followed from a clean clone and matches what appears
 - an invalid offers file at startup stops the app with one clear message, not a long traceback
 - every README item in `brief.md` is covered
+- the walkthrough says how long config edits take to show (about 10 seconds, and up to about 70 for the browser's site list), and that each vendor page load showing a card counts towards the daily limit
+- the end-to-end test covers a vendor site using the real `config/offers.yaml`
 - the architecture diagram matches the finished code, with its "not built yet" note removed
