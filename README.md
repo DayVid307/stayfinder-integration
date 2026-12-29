@@ -44,7 +44,7 @@ Steps 1 to 10 are the main flow and take about four minutes. You'll use the **ma
 **Book from a website**
 
 7. In the main tab, click **StayBook**. You should see its home page with a search form, already filled in. No popup appears, because you haven't searched for anything yet.
-8. Click **Search**. The address in the mock browser now contains the trip. **Stay on StayBook and wait 15 seconds.** You should see a small popup at the top right, "Offer from your browser: Hotels in Rome". Leaving StayBook before that cancels the offer.
+8. Click **Search**. The address in the mock browser now contains the trip. **Stay on StayBook and wait 5 seconds.** You should see a small popup at the top right, "Offer from your browser: Hotels in Rome". Leaving StayBook before that cancels the offer.
 9. Click the popup, and a filled-in card opens. Click **Compare on StayFinder**, then **Book** in the StayFinder tab. The total is 412.50 EUR.
 10. Go to the admin tab. It refreshes when you return to it, and has a **Refresh** button. You should see a second linked booking, from "Website staybook.example", and it counts under **Websites** in the performance table.
 
@@ -53,15 +53,15 @@ Steps 1 to 10 are the main flow and take about four minutes. You'll use the **ma
 11. Back in the main tab, click the minus on the card. It shrinks back to the popup.
 12. Press the mock browser's Back button once, to StayBook's home page. The popup is still there.
 13. Press Back again, to "Where to next?". You left StayBook, so the popup disappears at once.
-14. Click **StayBook**, then **Search**, and wait 15 seconds. This is a new visit, so a new popup appears.
+14. Click **StayBook**, then **Search**, and wait 5 seconds. This is a new visit, so a new popup appears.
 15. Click the **X** on the popup. It disappears.
-16. Press Back twice, to "Where to next?". Click **StayBook**, then **Search**, and wait 15 seconds. No popup appears, because you dismissed the offer on this site.
-17. Press Back twice again. Click **Agodo**, then **Clear dates**, then **Search**, and wait 15 seconds. The popup "Hotels in São Paulo" appears, because a dismissal only counts for its own site. Click it: the card asks for the dates.
+16. Press Back twice, to "Where to next?". Click **StayBook**, then **Search**, and wait 5 seconds. No popup appears, because you dismissed the offer on this site.
+17. Press Back twice again. Click **Agodo**, then **Clear dates**, then **Search**, and wait 5 seconds. The popup "Hotels in São Paulo" appears, because a dismissal only counts for its own site. Click it: the card asks for the dates.
 
 **Optional: a second search updates the offer**
 
-18. Reload the whole page (`localhost:3000`), which clears everything. Click **Agodo**, then **Search**. You now have 15 seconds for the next step.
-19. Change the city to `Lisbon`, click **Clear dates**, then **Search**. When the 15 seconds from step 18 are over, you should see the popup "Hotels in Lisbon". Its card has the dates from the first search.
+18. Reload the whole page (`localhost:3000`), which clears everything. Open **Agodo** and click **Search**. Within 5 seconds, click **Clear dates**, then **Search** again.
+19. When the 5 seconds from the first search are over, the popup "Hotels in São Paulo" appears. Click it: this time the card has the dates, because they were kept from the first search.
 
 **What StayFinder can send us**, all in the admin tab
 
@@ -73,7 +73,7 @@ Steps 1 to 10 are the main flow and take about four minutes. You'll use the **ma
 **Change the offer without a restart**
 
 24. In `config/offers.yaml`, change `button: "Compare on StayFinder"` to `button: "See hotels"` and save. Wait 10 seconds. In the main tab, click an example. The new card's button says "See hotels".
-25. In the same file, under `sites:`, change `enabled: true` to `enabled: false` and save. Wait 70 seconds, then reload the whole main page, so that no earlier dismissal is in the way. Open StayBook, click **Search** and wait 15 seconds. No popup appears.
+25. In the same file, under `sites:`, change `enabled: true` to `enabled: false` and save. Wait 70 seconds, then reload the whole main page, so that no earlier dismissal is in the way. Open StayBook, click **Search** and wait 5 seconds. No popup appears.
 26. Undo your two edits (with git: `git checkout config/offers.yaml`).
 
 **Good to know**
@@ -81,7 +81,7 @@ Steps 1 to 10 are the main flow and take about four minutes. You'll use the **ma
 - The server applies a config edit within about 10 seconds. The browser keeps its own list of sites for a minute, so a change to the sites can take about 70 seconds. An invalid edit is logged and the last good rules stay in use.
 - A user sees an offer at most 20 times a day (`max_per_user_per_day`). Every popup counts, even if it isn't opened, and so does every card in the chat. Each visit to a site can use one. If you leave just as the timer ends, the offer can count without being seen.
 - Reloading the main page creates a new user. It resets that limit and clears a running timer, the popup and the dismissals. The mock browser's own reload button clears nothing.
-- The 15 seconds are `gather_info_seconds` in `config/offers.yaml`, set for each site.
+- The 5 seconds are `gather_info_seconds` in `config/offers.yaml`, set for each site.
 
 ## From offer to recorded booking
 
@@ -122,6 +122,8 @@ sequenceDiagram
 ### How a site is matched
 
 A listed site isn't enough: on its home page we don't know yet what the user wants. So a search starts a timer, we collect details while it runs, and one offer appears on that site when it ends. It works like an ad on the site.
+
+**What the timer is for.** It stands in for a user's session on a real site. People rarely search just once: they change the city, add dates or adjust the number of guests. The timer gives us time to gather that search information before we make one offer. We use 5 seconds so that you don't wait long. A real session lasts longer, so a real value would be longer too, such as a minute.
 
 **Starting the timer.** Each time the address changes, the browser checks it. For example, on `https://www.staybook.example/search?city=Rome&from=2027-01-11&to=2027-01-14&guests=2`:
 
@@ -252,5 +254,5 @@ To run the checks yourself: `make smoke` tests the container (needs Docker and `
 **Assumed:**
 
 - Each site's addresses stay stable and hold at least the `must_have` details as URL parameters, like `?city=Rome`. If a listed site puts the city in the path, like `/rome/2027-01-11`, no timer starts.
-- Users stay on a site long enough for the timer. **A user who compares sites and leaves before it ends gets no offer, although they may want one most.** We use 15 seconds for the demo. A longer real value, such as a minute, collects more details but loses more of these users.
+- Users stay on a site long enough for the timer. **A user who compares sites and leaves before it ends gets no offer, although they may want one most.** We use 5 seconds for the demo. A longer real value, such as a minute, collects more details but loses more of these users.
 - Each site sells one kind of product. If several offers fit the same search, priority decides, not the product.
