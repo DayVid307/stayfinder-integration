@@ -16,7 +16,8 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T11 Group frontend files by feature | T10 | done | [11](https://github.com/DayVid307/stayfinder-integration/pull/11) |
 | T12 React mock browser | T11 | done | [12](https://github.com/DayVid307/stayfinder-integration/pull/12) |
 | T13 React admin page | T12 | done | [13](https://github.com/DayVid307/stayfinder-integration/pull/13) |
-| T08 End-to-end check and README | all, including T09 to T13 | ready to merge | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
+| T08 End-to-end check and README | all, including T09 to T13 | done | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
+| T14 Site offers only after a search | T08 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -151,3 +152,33 @@ Done when:
 - the walkthrough says how long config edits take to show (about 10 seconds, and up to about 70 for the browser's site list), and that each site visit showing a popup counts towards the daily limit
 - the end-to-end test covers a vendor site using the real `config/offers.yaml`
 - the architecture diagram matches the finished code, with its "not built yet" note removed
+
+## T14 Site offers only after a search
+
+Today a listed domain is enough to show an offer, so it would appear even on a site's home page. After this task, an offer appears only once the address shows what the user is looking for. Decided by David after T08.
+
+**The check, on every address change:**
+1. In the browser, keep the offers that list this domain.
+2. In the browser, keep those whose `must_have` details are all in the address, each with a value. For StayFinder that is the city. Dates and adults are used if present, and the card asks for the rest.
+3. Ask the backend for the remaining offers, highest priority first. It checks the current rules again, including `must_have`, then the share of users and the daily limit.
+
+**Config:** a new line in `offers.yaml`, `show_on.sites.must_have: [dest]`. It is separate from a detail's `required: true`, which means "needed before the click".
+
+**When to ask again:** only when the site or one of the details named in the config changes. Sorting or opening page 2 keeps the current popup. A "no offer" answer is remembered in the same way. Reloading counts as a new visit.
+
+**Demo:** StayBook and Agodo open on a home page with a clean address. Their search form changes the address, and its dates are optional.
+
+**Not included:** telling apart different products on one site. If several offers fit, priority decides. The README states this as an assumption.
+
+Before the builder starts, the coordinator updates `design-decisions.md` and `architecture.md`.
+
+Done when:
+- a home page shows no popup and makes no offer request
+- a search with only a city shows a popup, and its card asks for the dates
+- adding dates or changing the city brings a new offer, and the limits are checked again
+- a change to any other URL parameter keeps the popup and makes no offer request, shown by tests
+- going back to the home page removes the popup, and going forward to the search asks again
+- the backend refuses a request without the `must_have` details, and records nothing as shown
+- an offers file is rejected if `must_have` names an unknown detail, or one that a listed site doesn't map to a URL parameter
+- the end-to-end test covers a search with only a city, and still books from both sites
+- the README matches the new behavior: the walkthrough, "How a site is matched", the sequence diagram, the decisions table and the assumptions. The changed walkthrough steps were followed in a browser
