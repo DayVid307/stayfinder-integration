@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { SiteRule } from "../shared/api";
 import { findMatches } from "./site-matching";
 
-// The vendors from config/offers.yaml.
+// Copied by hand from config/offers.yaml, so an edit there does not change these tests.
 const HOTELS: SiteRule = {
   offer_id: "hotels",
   priority: 10,
