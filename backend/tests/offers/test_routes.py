@@ -164,15 +164,6 @@ def test_site_offer(shoe_client: TestClient, app_settings: Settings) -> None:
     assert (row["surface"], row["vendor_domain"]) == ("site", "shoes.example")
 
 
-def test_details_from_another_listed_site_are_kept(shoe_client: TestClient, app_settings: Settings) -> None:
-    # Boots started the timer. Its own addresses have no size, so shoes.example gave that.
-    details = {"model": "Trail", "size": "42"}
-    body = {**SITE, "domain": "boots.example", "details": details}
-    card = shoe_client.post("/api/offers/site", json=body).json()["offer"]
-    assert values(card) == {**details, "pickup": None}
-    assert shown_rows(app_settings)[0]["vendor_domain"] == "boots.example"
-
-
 def test_unusable_site_details_are_asked_for_and_not_saved(
     shoe_client: TestClient, app_settings: Settings
 ) -> None:

@@ -23,11 +23,11 @@ offers:
       sites:
         enabled: true
         # A search with these in the site's address starts a timer. When it ends, the offer
-        # appears, wherever the user is by then.
+        # appears on that site. Leaving the site before that cancels it.
         # Different from "required" above, which means: needed before the user can click.
         must_have: [dest]
-        # gather_info_seconds: how long that timer runs, from 1 to 3600. Later searches on any
-        # of these sites add their details meanwhile.
+        # gather_info_seconds: how long that timer runs, from 1 to 3600. Later searches on the
+        # same site update the details meanwhile.
         # fields: left our name, right the name in the site's addresses.
         vendors:
           - domain: staybook.example

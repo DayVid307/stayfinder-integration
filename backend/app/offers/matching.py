@@ -40,16 +40,12 @@ def match_message(config: OffersConfig, message: str, today: date) -> list[Match
 
 
 def match_site(config: OffersConfig, offer_id: str, domain: str, details: Mapping[str, str]) -> Match | None:
-    """Check a match the browser made, because its rules may be old or its request made up.
-
-    `domain` started the timer. Other listed sites may have added details that `domain` doesn't
-    have in its own addresses, so every detail the offer defines is kept.
-    """
+    """Check a match the browser made, because its rules may be old or its request made up."""
     for offer in site_offers(config):
         for vendor in offer.show_on.sites.vendors:
             if offer.id == offer_id and vendor.domain == domain:
-                known = {name: value for name, value in details.items() if name in offer.details}
-                return Match(offer, known)
+                mapped = {name: value for name, value in details.items() if name in vendor.fields}
+                return Match(offer, mapped)
     return None
 
 
