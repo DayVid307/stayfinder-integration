@@ -137,111 +137,158 @@ test("a search asks once, exactly when the timer ends, and sends only what is ne
   await expectNoTimer(1);
 });
 
-test("searches on both sites give one offer, on the first timer and credited to its site", async () => {
+test("later searches on the site update the details, and a missing one keeps its earlier value", async () => {
   const user = await startInRome();
   await waitSeconds(10);
-  await user.goTo(AGODO_HOME);
-  await user.goTo(`${PARIS}&arrive=2027-02-01`);
-  await user.goTo(PARIS); // without the date, which is kept
-  await user.goTo(NEW_TAB);
+  await user.goTo(`${OSLO}&from=2027-02-01`);
+  await user.goTo("https://m.staybook.example/search?city=Bergen"); // a subdomain, without the date
+  await user.goTo(HOME);
   await waitSeconds(STAYBOOK_SECONDS - 10);
   expect(offerRequests).toHaveLength(1);
   expect(offerRequests[0]!.body).toMatchObject({
     domain: "staybook.example",
-    details: { dest: "Paris", checkin: "2027-02-01" },
+    details: { dest: "Bergen", checkin: "2027-02-01" },
   });
-  await offerRequests[0]!.answer(card("Paris"));
-  expect(user.title()).toBe("Paris");
-  await expectNoTimer(1);
+  await offerRequests[0]!.answer(card("Bergen"));
+  expect(user.title()).toBe("Bergen"); // on the home page
 });
 
-test("searches while the server is answering start nothing and don't change the answer", async () => {
+test("searches on the site while the server answers, or while the offer is visible, change nothing", async () => {
   const user = await startAsking();
-  await user.goTo(PARIS);
+  await user.goTo(OSLO);
   await offerRequests[0]!.answer(card("Rome"));
+  expect(user.title()).toBe("Rome");
+  for (const address of [HOME, OSLO, OSLO]) await user.goTo(address);
   expect(user.title()).toBe("Rome");
   await expectNoTimer(1);
 });
 
-test("searches while an offer is visible keep it and start nothing", async () => {
-  const user = await startAsking();
-  await offerRequests[0]!.answer(card("Rome"));
-  for (const address of [PARIS, HOME, NEW_TAB, OSLO]) await user.goTo(address);
-  expect(user.title()).toBe("Rome");
-  await expectNoTimer(1);
+const OUTSIDE = [NEW_TAB, AGODO_HOME, "https://other.example/?city=Rome"];
+
+test.each(OUTSIDE)("leaving for %j stops the timer, and coming back starts nothing by itself", async (outside) => {
+  const user = await startInRome();
+  await waitSeconds(STAYBOOK_SECONDS - 1);
+  await user.goTo(outside);
+  await user.goTo(HOME);
+  await expectNoTimer(0);
 });
 
-type User = Awaited<ReturnType<typeof startAsking>>;
-const ENDINGS: [string, (user: User) => Promise<void>][] = [
-  [
-    "a dismissal",
-    async (user) => {
-      await offerRequests[0]!.answer(card("Rome"));
-      user.dismiss();
-    },
-  ],
-  ["a refusal", () => offerRequests[0]!.answer({ offer: null })],
-  ["a failed request", () => offerRequests[0]!.answer(new TypeError("Failed to fetch"))],
-];
-
-test.each(ENDINGS)("after %s, the same site starts nothing, even after other pages", async (_case, end) => {
+test.each(OUTSIDE)("leaving for %j removes the offer at once, even if the rules never load", async (outside) => {
   const user = await startAsking();
-  await end(user);
+  await offerRequests[0]!.answer(card("Rome"));
+  vi.setSystemTime(Date.now() + SITE_RULES_MAX_AGE_MS);
+  await user.goTo(outside);
+  expect(rulesRequests).toHaveLength(2); // the second one has no answer
   expect(user.title()).toBeNull();
-  for (const address of [ROME, NEW_TAB, OSLO, AGODO_HOME, ROME]) await user.goTo(address);
-  await expectNoTimer(1);
 });
 
-test.each(ENDINGS)("after %s, a search on another listed site starts its own timer", async (_case, end) => {
+test("leaving stops the timer at once, even if the rules never load", async () => {
+  const user = await startInRome();
+  vi.setSystemTime(Date.now() + SITE_RULES_MAX_AGE_MS);
+  await user.goTo(NEW_TAB);
+  expect(rulesRequests).toHaveLength(2);
+  await expectNoTimer(0);
+});
+
+test("a new visit starts from zero and gets its own offer", async () => {
+  const user = start();
+  await user.goTo(`${ROME}&from=2027-01-08`);
+  await rulesRequests[0]!(RULES);
+  await waitSeconds(10);
+  await user.goTo(NEW_TAB);
+  await user.goTo(OSLO);
+  await wait(STAYBOOK_SECONDS * 1000 - 1);
+  expect(offerRequests).toEqual([]);
+  await wait(1);
+  expect(offerRequests.map(({ body }) => body.details)).toEqual([{ dest: "Oslo" }]); // no date
+  await offerRequests[0]!.answer(card("Oslo"));
+  expect(user.title()).toBe("Oslo");
+});
+
+test("another listed site has its own timer and gets its own credit", async () => {
   const user = await startAsking();
-  await end(user);
+  await offerRequests[0]!.answer(card("Rome"));
   await user.goTo(PARIS);
+  expect(user.title()).toBeNull();
   await waitSeconds(AGODO_SECONDS);
-  expect(offerRequests).toHaveLength(2);
   const [first, second] = offerRequests.map(({ body }) => body);
   expect(second).toMatchObject({ domain: "agodo.example", details: { dest: "Paris" } });
   expect(second.conversation_id).not.toBe(first.conversation_id);
-  await offerRequests[1]!.answer(card("Paris"));
-  expect(user.title()).toBe("Paris");
 });
 
-test("the blocked site is the last one that gave details, not the one that started", async () => {
-  const user = await startInRome();
-  await user.goTo(PARIS);
-  await waitSeconds(STAYBOOK_SECONDS);
-  await offerRequests[0]!.answer({ offer: null });
-  await user.goTo(PARIS);
-  await expectNoTimer(1);
-  await user.goTo(ROME);
-  await rulesRequests[1]!(RULES); // the saved list has expired by now
-  await waitSeconds(STAYBOOK_SECONDS);
-  expect(offerRequests).toHaveLength(2);
-});
-
-test("dismissing on another site's results starts nothing until the address changes", async () => {
+test("an answer that arrives after leaving shows nothing, also in a new visit to the same site", async () => {
   const user = await startAsking();
+  await user.goTo(NEW_TAB);
+  await user.goTo(OSLO);
   await offerRequests[0]!.answer(card("Rome"));
-  await user.goTo(PARIS);
+  expect(user.title()).toBeNull();
+  await waitSeconds(STAYBOOK_SECONDS);
+  await offerRequests[1]!.answer(card("Oslo"));
+  expect(user.title()).toBe("Oslo");
+});
+
+test("a dismissed site stays quiet for every offer, and another listed site still works", async () => {
+  const other = { ...RULES.offers[0]!, offer_id: "other", priority: 0 };
+  const user = start();
+  await user.goTo(ROME);
+  await rulesRequests[0]!({ offers: [...RULES.offers, other] });
+  await waitSeconds(STAYBOOK_SECONDS);
+  await offerRequests[0]!.answer(card("Rome"));
   user.dismiss();
-  await waitSeconds(30);
+  expect(user.title()).toBeNull();
+  const again = "https://m.staybook.example/search?city=Oslo";
+  for (const address of [OSLO, NEW_TAB, ROME, AGODO_HOME, again]) await user.goTo(address);
+  await waitSeconds(STAYBOOK_SECONDS);
   expect(offerRequests).toHaveLength(1);
-  await user.goTo(PARIS); // the mock browser's reload
+  await user.goTo(PARIS);
   await waitSeconds(AGODO_SECONDS);
+  expect(offerRequests.map(({ body }) => body.domain)).toEqual(["staybook.example", "agodo.example"]);
+});
+
+test.each([
+  ["a refusal", { offer: null }],
+  ["a failed request", new TypeError("Failed to fetch")],
+])("after %s, the visit stays quiet, and a new visit can ask again", async (_case, answer) => {
+  const user = await startAsking();
+  await offerRequests[0]!.answer(answer);
+  for (const address of [OSLO, HOME, ROME]) await user.goTo(address);
+  await expectNoTimer(1);
+  await user.goTo(NEW_TAB);
+  await rulesRequests[1]!(RULES); // the saved list has expired by now
+  await user.goTo(ROME);
+  await waitSeconds(STAYBOOK_SECONDS);
   expect(offerRequests).toHaveLength(2);
 });
 
 test("searches made while the rules are loading are kept, in order", async () => {
   const user = start();
-  await user.goTo(ROME);
-  await user.goTo(`${PARIS}&arrive=2027-02-01`);
-  await user.goTo(NEW_TAB);
+  await user.goTo(`${ROME}&from=2027-02-01`);
+  await user.goTo(OSLO);
+  await user.goTo(HOME);
   await rulesRequests[0]!(RULES);
   expect(rulesRequests).toHaveLength(1);
   await waitSeconds(STAYBOOK_SECONDS);
-  expect(offerRequests[0]!.body).toMatchObject({
-    domain: "staybook.example",
-    details: { dest: "Paris", checkin: "2027-02-01" },
-  });
+  expect(offerRequests[0]!.body.details).toEqual({ dest: "Oslo", checkin: "2027-02-01" });
+});
+
+test("a search before leaving starts nothing when the rules arrive later", async () => {
+  const user = start();
+  for (const address of [ROME, NEW_TAB, HOME]) await user.goTo(address);
+  await rulesRequests[0]!(RULES);
+  await expectNoTimer(0);
+});
+
+test("the same without storage, where every address outside a visit fetches the rules", async () => {
+  const storage = localStorage;
+  const blocked = () => {
+    throw new Error("blocked");
+  };
+  vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
+  const user = start();
+  for (const address of [ROME, NEW_TAB, HOME]) await user.goTo(address);
+  for (const request of [0, 1, 2]) await rulesRequests[request]!(RULES);
+  await expectNoTimer(0);
+  vi.stubGlobal("localStorage", storage);
 });
 
 test("if the rules can't be fetched, only that address is ignored", async () => {
@@ -260,10 +307,10 @@ test("a running timer needs no new rules, even after the saved ones expire", asy
   await user.goTo(PARIS);
   await rulesRequests[0]!(RULES);
   vi.setSystemTime(Date.now() + SITE_RULES_MAX_AGE_MS);
-  await user.goTo(OSLO);
+  await user.goTo(`${AGODO_HOME}search?place=Lyon`);
   expect(rulesRequests).toHaveLength(1);
   await waitSeconds(AGODO_SECONDS);
-  expect(offerRequests[0]!.body).toMatchObject({ domain: "agodo.example", details: { dest: "Oslo" } });
+  expect(offerRequests[0]!.body.details).toEqual({ dest: "Lyon" });
 });
 
 test("closing the page stops the timer", async () => {
@@ -286,7 +333,7 @@ test("an answer that arrives after closing the page is ignored, and a new page s
   await offerRequests[0]!.answer(card("Rome"));
   const after = start();
   expect(after.title()).toBeNull();
-  await after.goTo(ROME); // not blocked
+  await after.goTo(ROME);
   await waitSeconds(STAYBOOK_SECONDS);
   expect(offerRequests).toHaveLength(2);
   expect(warn).not.toHaveBeenCalled();

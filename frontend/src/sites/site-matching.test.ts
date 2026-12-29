@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { SiteRule } from "../shared/api";
-import { readVisit } from "./site-matching";
+import { isOnSite, readDetails, startVisit } from "./site-matching";
 
 // Copied by hand from config/offers.yaml, so an edit there does not change these tests.
 const HOTELS: SiteRule = {
@@ -20,7 +20,8 @@ const SHOES: SiteRule = {
   vendors: [{ domain: "shop.example", gather_info_seconds: 60, fields: { size: "s" } }],
 };
 
-const detailsOf = (address: string, rule = HOTELS) => readVisit(address, rule)?.details;
+const STAYBOOK = "https://www.staybook.example/search";
+const detailsOf = (address: string, vendor = HOTELS.vendors[0]!) => readDetails(address, vendor);
 
 test.each([
   ["https://staybook.example/search?city=Rome", "staybook.example"],
@@ -29,7 +30,8 @@ test.each([
   ["https://WWW.StayBook.Example/?city=Rome", "staybook.example"],
   ["https://www.agodo.example:8443/?place=Rome", "agodo.example"],
 ])("%s matches, and gives the domain as listed", (address, domain) => {
-  const visit = readVisit(address, HOTELS);
+  expect(isOnSite(address, domain)).toBe(true);
+  const visit = startVisit(address, [HOTELS]);
   expect(visit?.vendor.domain).toBe(domain);
   expect(visit?.details).toEqual({ dest: "Rome" });
 });
@@ -44,7 +46,8 @@ test.each([
   "not an address",
   "",
 ])("%j doesn't match", (address) => {
-  expect(readVisit(address, HOTELS)).toBeNull();
+  expect(isOnSite(address, "staybook.example")).toBe(false);
+  expect(startVisit(address, [HOTELS])).toBeNull();
 });
 
 test("each vendor's own names are mapped to ours", () => {
@@ -53,9 +56,9 @@ test("each vendor's own names are mapped to ours", () => {
     detailsOf("https://www.staybook.example/search?city=Rome&from=2027-01-08&to=2027-01-10&guests=2"),
   ).toEqual(expected);
   expect(
-    detailsOf("https://www.agodo.example/search?place=Rome&arrive=2027-01-08&leave=2027-01-10&adults=2"),
+    detailsOf("https://www.agodo.example/search?place=Rome&arrive=2027-01-08&leave=2027-01-10&adults=2", HOTELS.vendors[1]),
   ).toEqual(expected);
-  expect(detailsOf("https://shop.example/?s=42", SHOES)).toEqual({ size: "42" });
+  expect(detailsOf("https://shop.example/?s=42", SHOES.vendors[0])).toEqual({ size: "42" });
 });
 
 test.each([
@@ -66,7 +69,7 @@ test.each([
   expect(detailsOf(`https://staybook.example/?${query}`)).toEqual({ dest: "Rome" });
 });
 
-test("a listed site without any known parameter gives no details, but is still a visit", () => {
+test("a listed site without any known parameter gives no details", () => {
   expect(detailsOf("https://staybook.example/")).toEqual({});
   expect(detailsOf("https://staybook.example/?place=Rome")).toEqual({}); // another site's name
 });
@@ -80,16 +83,49 @@ test.each(["S%C3%A3o%20Paulo", "S%C3%A3o+Paulo", "São Paulo"])("%s is decoded",
   expect(detailsOf(`https://staybook.example/?city=${city}`)).toEqual({ dest: "São Paulo" });
 });
 
+test("a visit keeps the offer, the site as listed, and the details", () => {
+  expect(startVisit(`${STAYBOOK}?city=Rome&guests=2`, [SHOES, HOTELS])).toEqual({
+    offerId: "hotels",
+    vendor: HOTELS.vendors[0],
+    details: { dest: "Rome", adults: "2" },
+  });
+});
+
+test.each([
+  ["on the home page", ""],
+  ["missing", "guests=2"],
+  ["empty", "city=&guests=2"],
+  ["repeated", "city=Rome&city=Paris&guests=2"],
+  ["under another site's name", "place=Rome"],
+])("nothing starts without a must_have detail: %s", (_case, query) => {
+  expect(startVisit(`${STAYBOOK}?${query}`, [HOTELS])).toBeNull();
+});
+
+test("every must_have detail is needed", () => {
+  const rules = [{ ...HOTELS, must_have: ["dest", "adults"] }];
+  expect(startVisit(`${STAYBOOK}?city=Rome`, rules)).toBeNull();
+  expect(startVisit(`${STAYBOOK}?city=Rome&guests=2`, rules)).not.toBeNull();
+});
+
+test("the highest priority wins, and equal priorities keep their order", () => {
+  const rule = (offer_id: string, priority: number) => ({ ...HOTELS, offer_id, priority });
+  const rules = [rule("low", 1), rule("first", 5), rule("second", 5)];
+  expect(startVisit(`${STAYBOOK}?city=Rome`, rules)?.offerId).toBe("first");
+});
+
+test("an offer without its must_have details doesn't stop a lower one", () => {
+  const picky = { ...HOTELS, offer_id: "picky", priority: 99, must_have: ["checkin"] };
+  expect(startVisit(`${STAYBOOK}?city=Rome`, [HOTELS, picky])?.offerId).toBe("hotels");
+});
+
 test("if two listed domains fit, the first one is used", () => {
-  const rule = {
-    ...SHOES,
-    vendors: [
-      { domain: "uk.shop.example", gather_info_seconds: 60, fields: { size: "uk" } },
-      { domain: "shop.example", gather_info_seconds: 60, fields: { size: "s" } },
-    ],
-  };
-  expect(readVisit("https://uk.shop.example/?uk=8&s=42", rule)).toEqual({
-    vendor: rule.vendors[0],
+  const vendors = [
+    { domain: "uk.shop.example", gather_info_seconds: 60, fields: { size: "uk" } },
+    { domain: "shop.example", gather_info_seconds: 60, fields: { size: "s" } },
+  ];
+  expect(startVisit("https://uk.shop.example/?uk=8&s=42", [{ ...SHOES, vendors }])).toEqual({
+    offerId: "shoes",
+    vendor: vendors[0],
     details: { size: "8" },
   });
 });

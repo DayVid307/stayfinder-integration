@@ -125,7 +125,7 @@ test("a search leads to a popup, and only clicking it opens the card", async () 
   expect(offerRequests()).toHaveLength(1); // none for opening the popup
 });
 
-test("the card is hidden until the popup is clicked, and typed details survive closing it and changing pages", async () => {
+test("the card is hidden until the popup is clicked, and typed details survive closing it and staying on the site", async () => {
   const { user, click, getOffer } = openApp();
   const link = () => screen.queryByRole("link", { name: "See shoes" });
   const popupButton = await getOffer();
@@ -145,9 +145,10 @@ test("the card is hidden until the popup is clicked, and typed details survive c
   expect(link()).toBeNull();
   expect(popup()).toBe(popupButton); // only shrunk
 
-  await click("Back");
-  await click("Back");
-  expect(heading()).toBe("Where to next?");
+  await user.clear(screen.getByLabelText(/^City/));
+  await user.type(screen.getByLabelText(/^City/), "Oslo{Enter}");
+  expect(results()).toBe("Hotels in Oslo");
+  await click("Reload");
   await user.click(popupButton);
   expect(link()?.getAttribute("href")).toBe("/go/shown-Shoes?brand=Acme+shoes");
 });
@@ -174,25 +175,26 @@ test.each(["mouse", "keyboard"])("the popup is dismissed with the %s", async (ho
   expect(offerRequests()).toHaveLength(1);
 });
 
-test("the popup appears wherever the user is, and stays there on other pages", async () => {
+test("the popup appears on the site's home page too, and leaving the site removes it for good", async () => {
   const { click, searchOn } = openApp();
   await searchOn("StayBook");
   await click("Back");
+  expect(address()).toBe("https://www.staybook.example/");
+  await endTimer();
+  await findPopup();
   await click("Back");
   expect(heading()).toBe("Where to next?");
   expect(popup()).toBeNull();
+  await click("Forward");
   await endTimer();
-  const before = await findPopup();
-  await click("Agodo"); // not a listed site here
-  expect(heading()).toBe("Agodo");
-  expect(popup()).toBe(before);
+  expect(popup()).toBeNull();
+  expect(offerRequests()).toHaveLength(1);
 });
 
-test("searches on two sites give one offer, with the latest city and the earlier date", async () => {
+test("a search on another site after leaving gives only that site's offer and details", async () => {
   vendors = [STAYBOOK, AGODO];
   const { click, searchOn } = openApp();
   await searchOn("StayBook");
-  const day = new URL(address()).searchParams.get("from");
   await click("Back");
   await click("Back");
   await click("Agodo");
@@ -201,10 +203,8 @@ test("searches on two sites give one offer, with the latest city and the earlier
   await endTimer();
   await findPopup();
   expect(offerRequests()).toHaveLength(1);
-  expect(offerRequests()[0]).toMatchObject({
-    domain: "staybook.example",
-    details: { brand: "São Paulo", day },
-  });
+  expect(offerRequests()[0]).toMatchObject({ domain: "agodo.example", details: { brand: "São Paulo" } });
+  expect(offerRequests()[0].details).not.toHaveProperty("day"); // StayBook's date is gone
 });
 
 test("a site that isn't listed gets no popup and no request", async () => {
