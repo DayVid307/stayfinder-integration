@@ -37,9 +37,20 @@ def main() -> None:
     expect("status of a click without them", click(card, {"dest": "Rome"})[0], 400)
     expect("clicks saved", overview()["clicks"]["total"], clicks)
 
+    step("Website: a home page gets no offer")
+    shown = overview()["performance"]["site"]["shown"]
+    expect("offer", visit("staybook.example", "https://www.staybook.example/"), None)
+    expect("offers shown", overview()["performance"]["site"]["shown"], shown)
+
     # Copied from frontend/src/sites/sample-sites.ts, with our own dates. Update both together.
     arrival, departure = str(today + timedelta(days=14)), str(today + timedelta(days=17))
     trip = {"checkin": arrival, "checkout": departure, "adults": "2"}
+    step("Website: a search with only a city, booked after filling in the rest")
+    card = visit("staybook.example", "https://www.staybook.example/search?city=Rome")
+    if card is None:
+        fail("no offer for a search with only a city")
+    expect("details", card_values(card), {"dest": "Rome", "checkin": None, "checkout": None, "adults": None})
+    book_and_check_link(card, {"dest": "Rome", **trip}, surface="site", domain="staybook.example")
     step("Website: StayBook, booked")
     address = f"https://www.staybook.example/search?city=Rome&from={arrival}&to={departure}&guests=2"
     visit_and_book("staybook.example", address, {"dest": "Rome", **trip})
@@ -49,7 +60,7 @@ def main() -> None:
     )
     order_id = visit_and_book("agodo.example", address, {"dest": "São Paulo", **trip})
     step("Website: not listed")
-    expect("offer", ask_site("other.example", {}), None)
+    expect("offer", ask_site("other.example", {"dest": "Rome"}), None)
 
     step("Re-send: still one booking")
     total = overview()["bookings"]["total"]
@@ -90,15 +101,22 @@ def ask_site(domain: str, details: dict) -> dict | None:
     return post_json("/api/offers/site", body)["offer"]
 
 
-def visit_and_book(domain: str, address: str, trip: dict) -> str:
-    """Read the address with the names in the rules, as the browser does, then book the offer."""
+def visit(domain: str, address: str) -> dict | None:
+    """Read the address with the names in the rules, as the browser does, and ask for an offer.
+
+    The browser wouldn't ask without the must_have details. We do, to check that the server refuses.
+    """
     vendors = get_json("/api/site-rules")["offers"][0]["vendors"]
     fields = next((vendor["fields"] for vendor in vendors if vendor["domain"] == domain), None)
     if fields is None:
         fail(f"{domain} is not in the site rules")
     parameters = dict(parse_qsl(urlsplit(address).query))
     details = {ours: parameters[theirs] for ours, theirs in fields.items() if theirs in parameters}
-    card = ask_site(domain, details)
+    return ask_site(domain, details)
+
+
+def visit_and_book(domain: str, address: str, trip: dict) -> str:
+    card = visit(domain, address)
     if card is None:
         fail(f"no offer on {domain}")
     expect("details in the card", card_values(card), trip)
