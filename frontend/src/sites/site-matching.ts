@@ -1,29 +1,43 @@
 import type { SiteRule, Vendor } from "../shared/api";
 
-/** What an address on a listed site tells us. `details` is empty on a home page. */
-export interface SiteVisit {
-  vendor: Vendor;
-  details: Record<string, string>;
+/**
+ * What we remember about one visit to one listed site. The visit itself begins when the user
+ * arrives, but there is nothing to remember until a search starts the timer. Leaving drops it.
+ */
+export interface Visit {
+  offerId: string;
+  vendor: Vendor; // as it was when the timer started
+  details: Record<string, string>; // the latest value of each; sent once, when the timer ends
 }
 
 /**
- * Reads an address for one offer, or gives null if the site isn't listed for it. This runs in
- * the browser so that our server never learns which sites the user visits.
+ * Decides whether this address starts a timer, and for which offer. It must be on a listed site
+ * and have the offer's `must_have` details. If several offers fit, the highest priority wins.
+ * This runs in the browser so that our server never learns which sites the user visits.
  */
-export function readVisit(address: string, rule: SiteRule): SiteVisit | null {
-  if (!URL.canParse(address)) return null;
-  const { hostname, searchParams } = new URL(address);
-  const vendor = rule.vendors.find(({ domain }) => isOnDomain(hostname, domain));
-  return vendor ? { vendor, details: readDetails(searchParams, vendor.fields) } : null;
+export function startVisit(address: string, rules: SiteRule[]): Visit | null {
+  for (const rule of [...rules].sort((a, b) => b.priority - a.priority)) {
+    const vendor = rule.vendors.find(({ domain }) => isOnSite(address, domain));
+    if (!vendor) continue;
+    const details = readDetails(address, vendor);
+    // Without these, such as on a site's home page, we don't know yet what the user wants.
+    if (rule.must_have.every((name) => name in details)) {
+      return { offerId: rule.offer_id, vendor, details };
+    }
+  }
+  return null;
 }
 
-/** True for the domain and its subdomains. The dot keeps out names that only end the same way. */
-function isOnDomain(hostname: string, domain: string): boolean {
+/** True on the domain and its subdomains. The dot keeps out names that only end the same way. */
+export function isOnSite(address: string, domain: string): boolean {
+  if (!URL.canParse(address)) return false; // such as the new tab page
+  const { hostname } = new URL(address);
   return hostname === domain || hostname.endsWith(`.${domain}`);
 }
 
 /** Reads only the parameters named in the rules. Nothing else in the address is used. */
-function readDetails(parameters: URLSearchParams, fields: Record<string, string>): Record<string, string> {
+export function readDetails(address: string, { fields }: Vendor): Record<string, string> {
+  const parameters = new URL(address).searchParams;
   const details: Record<string, string> = {};
   for (const [name, parameter] of Object.entries(fields)) {
     const values = parameters.getAll(parameter);

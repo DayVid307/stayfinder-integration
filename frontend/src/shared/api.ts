@@ -50,10 +50,10 @@ export interface SiteRule {
   vendors: Vendor[];
 }
 
-/** An offer that fits the user's searches, with the details found in their addresses. */
+/** An offer that fits the user's searches on one site, with the details found in their addresses. */
 export interface SiteMatch {
   offer_id: string;
-  domain: string; // where the timer started, as listed in the rules, not the host that was visited
+  domain: string; // as listed in the rules, not the host that was visited
   details: Record<string, string>;
 }
 

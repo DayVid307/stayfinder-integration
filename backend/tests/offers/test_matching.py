@@ -48,11 +48,11 @@ def test_highest_priority_first_then_file_order(shoes: OffersFile) -> None:
     assert [match.offer.id for match in matches] == ["high", "shoes", "same-as-first", "low"]
 
 
-def test_site_match_keeps_only_details_the_offer_defines(shoes: OffersFile) -> None:
+def test_site_match_keeps_only_details_mapped_for_that_vendor(shoes: OffersFile) -> None:
     sent = {"model": "Boot", "size": "42", "other": "x"}
     match = match_site(shoes.config(), "shoes", "boots.example", sent)
     assert match is not None
-    assert match.details == {"model": "Boot", "size": "42"}  # boots.example itself maps no size
+    assert match.details == {"model": "Boot"}
 
 
 @pytest.mark.parametrize(
