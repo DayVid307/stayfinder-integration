@@ -85,7 +85,7 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 
 **Detail values are always strings**, in the API, the code and the stored JSON: dates as `YYYY-MM-DD`, numbers as `"2"`.
 
-**User and conversation IDs.** The page makes both on every load, and the chat and the sites share the user ID. Each visit to a site gets its own conversation ID, because no chat is involved.
+**User and conversation IDs.** The page makes both on every load, and the chat and the sites share the user ID. On a site, each new round of asking for an offer gets its own conversation ID, because no chat is involved.
 
 ## Offer behavior
 
@@ -100,7 +100,7 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 - **When a site's offer is asked for:** on every address change the browser works out its matches again. It asks the backend only if they differ from the last ones in offer, domain or mapped details. Otherwise it keeps the current popup, or the current "no offer". Reloading, or returning after an address with no match, asks again.
 - **On a site, the card starts as a small popup** drawn by the browser window over the page. Clicking it opens the card, which can be closed again. The backend records the offer as shown when it returns the card, so opening the popup sends nothing.
 - **An address with no match**, such as a site's home page, removes the popup. An answer that arrives after the user has moved on is ignored.
-- **A failed request on a site** shows no offer and stops there. The vendor's page is never affected.
+- **A failed offer request on a site** counts as "no offer" until the matches change or the user reloads. The vendor's page is never affected.
 - **The browser keeps the site rules for 60 seconds** in `localStorage`. After an edit, the backend applies it within about 10 seconds, and the browser's own list catches up within about 70.
 - **`share_of_users`:** a stable hash of offer ID and user ID, so a user's answer doesn't change between requests.
 - **`max_per_user_per_day`** counts offers shown, across chat and sites, per UTC day.
