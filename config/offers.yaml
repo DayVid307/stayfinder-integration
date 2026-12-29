@@ -26,15 +26,15 @@ offers:
         # appears on that site. Leaving the site before that cancels it.
         # Different from "required" above, which means: needed before the user can click.
         must_have: [dest]
-        # gather_info_seconds: how long that timer runs, from 1 to 3600. Later searches on the
-        # same site update the details meanwhile.
+        # gather_info_seconds: how long that timer runs, from 1 to 3600. It stands in for the user's
+        # session on the site: later searches there update the details meanwhile.
         # fields: left our name, right the name in the site's addresses.
         vendors:
           - domain: staybook.example
-            gather_info_seconds: 15            # short for the demo; a real value could be 60
+            gather_info_seconds: 5             # short for the demo; a real value could be 60
             fields: { dest: city, checkin: from, checkout: to, adults: guests }
           - domain: agodo.example
-            gather_info_seconds: 15
+            gather_info_seconds: 5
             fields: { dest: place, checkin: arrive, checkout: leave, adults: adults }
 
     card:
