@@ -50,6 +50,7 @@ class Vendor(_Model):
 
 class SiteRules(_Model):
     enabled: bool
+    must_have: list[str] = Field(min_length=1)  # details an address needs before the offer appears
     vendors: list[Vendor]
 
 
@@ -87,8 +88,13 @@ class Offer(_Model):
                 if not _fits_type(value, self.details[name].type):
                     raise ValueError(f"{where}: {name} is not a {self.details[name].type}")
 
+        must_have = set(self.show_on.sites.must_have)
+        self._check_names("must_have", must_have)
         for vendor in self.show_on.sites.vendors:
             self._check_names(f"vendor {vendor.domain}", set(vendor.fields))
+            unmapped = must_have - vendor.fields.keys()
+            if unmapped:  # the offer could never appear on this site
+                raise ValueError(f"vendor {vendor.domain} must map: {', '.join(sorted(unmapped))}")
 
         placeholders = set()
         for _, placeholder, format_spec, conversion in Formatter().parse(self.card.title):

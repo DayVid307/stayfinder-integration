@@ -12,7 +12,12 @@ vi.stubGlobal("fetch", fetchMock);
 vi.spyOn(console, "warn").mockImplementation(() => {});
 
 const RULES = [
-  { offer_id: "shoes", priority: 1, vendors: [{ domain: "staybook.example", fields: { brand: "city" } }] },
+  {
+    offer_id: "shoes",
+    priority: 1,
+    must_have: ["brand"],
+    vendors: [{ domain: "staybook.example", fields: { brand: "city", day: "from" } }],
+  },
 ];
 const card = (title: string): Card => ({
   shown_id: `shown-${title}`,
@@ -45,13 +50,20 @@ function openApp() {
       <App />
     </StrictMode>,
   );
-  return { user, click: (name: string) => user.click(button(name)) };
+  const click = (name: string) => user.click(button(name));
+  /** Opens a site from the new tab page and searches for the trip its form suggests. */
+  const searchOn = async (site: string) => {
+    await click(site);
+    await click("Search");
+  };
+  return { user, click, searchOn };
 }
 
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });
 const disabled = () => ["Back", "Forward", "Reload"].filter((name) => button(name).disabled);
 const address = () => screen.getByLabelText<HTMLInputElement>("Address").value;
 const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+const results = () => screen.getByRole("heading", { name: /^Hotels in/ }).textContent;
 const popup = () => screen.queryByRole("button", { name: /Offer from your browser/ });
 const findPopup = () => screen.findByRole("button", { name: /Offer from your browser/ });
 const bodies = (path: string) =>
@@ -72,7 +84,7 @@ test("a site opens inside the window, with its name and address", async () => {
   await click("StayBook");
   expect(heading()).toBe("StayBook");
   expect(document.querySelector(".tab")?.textContent).toContain("StayBook");
-  expect(address()).toMatch(/^https:\/\/www\.staybook\.example\/search\?city=Rome&from=/);
+  expect(address()).toBe("https://www.staybook.example/");
   expect(disabled()).toEqual(["Forward"]);
   expect(document.activeElement).toBe(screen.getByRole("main"));
 });
@@ -91,19 +103,19 @@ test("back and forward move through the history, and opening a site drops what w
   expect(disabled()).toEqual(["Forward"]);
 });
 
-test("a matching site shows a popup, and only clicking it opens the card", async () => {
-  const { user, click } = openApp();
-  await click("StayBook");
+test("a search shows a popup, and only clicking it opens the card", async () => {
+  const { user, searchOn } = openApp();
+  await searchOn("StayBook");
   await user.click(await findPopup());
   const link = screen.getByRole("link", { name: "See shoes" });
   expect(link.getAttribute("href")).toBe("/go/shown-Shoes?brand=Acme");
-  expect(offerRequests()).toHaveLength(1); // one per visit, and none for opening the popup
+  expect(offerRequests()).toHaveLength(1); // none for opening the popup
 });
 
 test("the card is hidden until the popup is clicked, and typed details survive closing it", async () => {
-  const { user, click } = openApp();
+  const { user, click, searchOn } = openApp();
   const link = () => screen.queryByRole("link", { name: "See shoes" });
-  await click("StayBook");
+  await searchOn("StayBook");
   const popupButton = await findPopup();
   expect(link()).toBeNull();
   expect(screen.getByRole("status").textContent).toBe("Offer from your browser: Shoes");
@@ -122,18 +134,27 @@ test("the card is hidden until the popup is clicked, and typed details survive c
 });
 
 test("a site that isn't listed gets no popup and no request", async () => {
-  const { click } = openApp();
-  await click("Agodo");
-  await waitFor(() => expect(localStorage.getItem("site_rules")).not.toBeNull());
+  const { searchOn } = openApp();
+  await searchOn("Agodo");
+  await waitFor(() => expect(localStorage.getItem("site_rules_v2")).not.toBeNull());
   expect(offerRequests()).toEqual([]);
   expect(popup()).toBeNull();
 });
 
-test("leaving removes the popup, and every visit is a new conversation of the same user", async () => {
+test("a home page shows no popup and makes no offer request", async () => {
   const { click } = openApp();
   await click("StayBook");
+  await waitFor(() => expect(localStorage.getItem("site_rules_v2")).not.toBeNull());
+  expect(offerRequests()).toEqual([]);
+  expect(popup()).toBeNull();
+});
+
+test("going home removes the popup, and every new offer is a new conversation of the same user", async () => {
+  const { click, searchOn } = openApp();
+  await searchOn("StayBook");
   await findPopup();
   await click("Back");
+  expect(address()).toBe("https://www.staybook.example/");
   expect(popup()).toBeNull();
   await click("Forward");
   await findPopup();
@@ -145,11 +166,40 @@ test("leaving removes the popup, and every visit is a new conversation of the sa
   expect(new Set(requests.map((body) => body.user_id)).size).toBe(1);
 });
 
+test("another search is a new page and brings a new offer", async () => {
+  const { user, click, searchOn } = openApp();
+  await searchOn("StayBook");
+  await findPopup();
+  answerOffer = async () => offer(card("Boots"));
+  await click("Clear dates");
+  await click("Search");
+  await waitFor(() => expect(popup()?.textContent).toContain("Boots"));
+  expect(offerRequests()[1].details).toEqual({ brand: "Rome" });
+
+  await user.clear(screen.getByLabelText(/^City/));
+  await user.type(screen.getByLabelText(/^City/), "Oslo{Enter}");
+  expect(results()).toBe("Hotels in Oslo");
+  await waitFor(() => expect(offerRequests()).toHaveLength(3));
+  await click("Back");
+  expect(results()).toBe("Hotels in Rome");
+});
+
+test("the same search again changes nothing", async () => {
+  const { click, searchOn } = openApp();
+  await searchOn("StayBook");
+  const before = await findPopup();
+  await click("Search");
+  expect(popup()).toBe(before);
+  expect(offerRequests()).toHaveLength(1);
+  await click("Back"); // to the home page, so no second entry was added
+  expect(address()).toBe("https://www.staybook.example/");
+});
+
 test("an answer that arrives after leaving is ignored", async () => {
   const answers: ((response: Response) => void)[] = [];
   answerOffer = () => new Promise((resolve) => answers.push(resolve));
-  const { click } = openApp();
-  await click("StayBook");
+  const { click, searchOn } = openApp();
+  await searchOn("StayBook");
   await waitFor(() => expect(answers).toHaveLength(1));
   await click("Reload");
   await waitFor(() => expect(answers).toHaveLength(2));
@@ -163,15 +213,15 @@ test("an answer that arrives after leaving is ignored", async () => {
 
 test("a failed offer request leaves the site as it was", async () => {
   answerOffer = () => Promise.reject(new TypeError("Failed to fetch"));
-  const { click } = openApp();
-  await click("StayBook");
+  const { searchOn } = openApp();
+  await searchOn("StayBook");
   await waitFor(() => expect(console.warn).toHaveBeenCalled());
   expect(heading()).toBe("StayBook");
   expect(popup()).toBeNull();
 });
 
 test("the conversation, a half-typed message and the user survive collapsing and opening a site", async () => {
-  const { user, click } = openApp();
+  const { user, click, searchOn } = openApp();
   const message = () => screen.queryByRole<HTMLInputElement>("textbox", { name: "Message" });
   await user.type(message()!, "hi{Enter}");
   await screen.findByText("Hello");
@@ -180,7 +230,7 @@ test("the conversation, a half-typed message and the user survive collapsing and
   await click("Assistant");
   expect(button("Assistant").getAttribute("aria-expanded")).toBe("false");
   expect(message()).toBeNull(); // hidden from the keyboard and screen readers too
-  await click("StayBook");
+  await searchOn("StayBook");
   await findPopup();
   await click("Assistant");
 

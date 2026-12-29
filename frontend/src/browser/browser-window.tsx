@@ -9,16 +9,14 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 import { useRef, useState } from "react";
-import type { Card } from "../shared/api";
 import { OfferPopup } from "../sites/offer-popup";
 import { SamplePage } from "../sites/sample-page";
-import { type SampleSite, sampleAddress } from "../sites/sample-sites";
+import { homeAddress, siteAt } from "../sites/sample-sites";
 import { SiteIcon } from "../sites/site-icon";
-import { findSiteOffer } from "../sites/site-offer";
+import { useSiteOffer } from "../sites/use-site-offer";
 import { NewTabPage } from "./new-tab-page";
 
-/** An open page: a sample site, or null for the new tab page. */
-type Page = SampleSite | null;
+const NEW_TAB = ""; // the address of the new tab page
 
 interface Props {
   userId: string;
@@ -28,39 +26,27 @@ interface Props {
 
 export function BrowserWindow({ userId, assistantOpen, onToggleAssistant }: Props) {
   const [today] = useState(() => new Date());
-  const [pages, setPages] = useState<Page[]>([null]); // the tab's history, oldest first
+  const [addresses, setAddresses] = useState([NEW_TAB]); // the tab's history, oldest first
   const [position, setPosition] = useState(0); // where in the history the user is
-  const [card, setCard] = useState<Card | null>(null);
-  const latestVisit = useRef(0);
+  const { card, checkAddress } = useSiteOffer(userId);
   const pageArea = useRef<HTMLElement>(null);
 
-  const site = pages[position] ?? null;
-  const address = site ? sampleAddress(site, today) : "";
+  const address = addresses[position] ?? NEW_TAB;
+  const site = siteAt(address);
 
-  /**
-   * Shows a page and asks for its offer. Runs from clicks, not from an effect, because React
-   * may repeat an effect and every request counts towards the user's daily limit.
-   */
-  async function visit(newPages: Page[], newPosition: number): Promise<void> {
-    latestVisit.current += 1;
-    const thisVisit = latestVisit.current;
-    const hasLeft = () => latestVisit.current !== thisVisit;
-
-    setPages(newPages);
+  /** Every way to change the page or load it again ends here. */
+  function show(newAddresses: string[], newPosition: number, reloading = false): void {
+    setAddresses(newAddresses);
     setPosition(newPosition);
-    setCard(null);
     pageArea.current?.focus(); // the clicked button may disappear or become disabled
     pageArea.current?.scrollTo(0, 0);
-
-    const newSite = newPages[newPosition];
-    if (!newSite) return;
-    const newCard = await findSiteOffer(sampleAddress(newSite, today), userId, hasLeft);
-    if (!hasLeft()) setCard(newCard);
+    void checkAddress(newAddresses[newPosition] ?? NEW_TAB, reloading);
   }
 
-  /** Opening a site drops the pages that "forward" led to, as in a real browser. */
-  function open(newSite: SampleSite): void {
-    void visit([...pages.slice(0, position + 1), newSite], position + 1);
+  /** Opening an address drops the pages that "forward" led to, as in a real browser. */
+  function open(newAddress: string): void {
+    if (newAddress === address) return; // the same search again
+    show([...addresses.slice(0, position + 1), newAddress], position + 1);
   }
 
   return (
@@ -87,7 +73,7 @@ export function BrowserWindow({ userId, assistantOpen, onToggleAssistant }: Prop
           color="gray"
           aria-label="Back"
           disabled={position === 0}
-          onClick={() => void visit(pages, position - 1)}
+          onClick={() => show(addresses, position - 1)}
         >
           <IconArrowLeft size={18} />
         </ActionIcon>
@@ -95,8 +81,8 @@ export function BrowserWindow({ userId, assistantOpen, onToggleAssistant }: Prop
           variant="subtle"
           color="gray"
           aria-label="Forward"
-          disabled={position === pages.length - 1}
-          onClick={() => void visit(pages, position + 1)}
+          disabled={position === addresses.length - 1}
+          onClick={() => show(addresses, position + 1)}
         >
           <IconArrowRight size={18} />
         </ActionIcon>
@@ -105,7 +91,7 @@ export function BrowserWindow({ userId, assistantOpen, onToggleAssistant }: Prop
           color="gray"
           aria-label="Reload"
           disabled={!site}
-          onClick={() => void visit(pages, position)}
+          onClick={() => show(addresses, position, true)}
         >
           <IconReload size={18} />
         </ActionIcon>
@@ -138,7 +124,11 @@ export function BrowserWindow({ userId, assistantOpen, onToggleAssistant }: Prop
           </div>
         )}
         <main ref={pageArea} className="page" aria-label={site?.name ?? "New tab"} tabIndex={-1}>
-          {site ? <SamplePage site={site} today={today} /> : <NewTabPage onOpen={open} />}
+          {site ? (
+            <SamplePage site={site} address={address} today={today} onNavigate={open} />
+          ) : (
+            <NewTabPage onOpen={(newSite) => open(homeAddress(newSite))} />
+          )}
         </main>
       </div>
     </div>

@@ -39,6 +39,7 @@ export function sendMessage(
 export interface SiteRule {
   offer_id: string;
   priority: number;
+  must_have: string[]; // details an address needs before the offer appears
   vendors: { domain: string; fields: Record<string, string> }[];
 }
 

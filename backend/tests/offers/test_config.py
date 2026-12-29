@@ -43,6 +43,13 @@ def sentence_details(offer: Any) -> Any:
         (lambda o: sentence_details(o).update(dest="next_weekend_start"), "dest is not a text"),
         (lambda o: o["show_on"]["sites"]["vendors"][0]["fields"].update(city="c"), "unknown details: city"),
         (lambda o: o["show_on"]["sites"]["vendors"][0].update(domain="https://a.example"), "domain"),
+        (lambda o: o["show_on"]["sites"].pop("must_have"), "must_have"),
+        (lambda o: o["show_on"]["sites"].update(must_have=[]), "must_have"),
+        (lambda o: o["show_on"]["sites"].update(must_have=["city"]), "must_have uses unknown details: city"),
+        (
+            lambda o: o["show_on"]["sites"]["vendors"][1]["fields"].pop("dest"),
+            "vendor agodo.example must map: dest",
+        ),
         (lambda o: o["card"].update(title="Hotels in {city}"), "unknown details: city"),
         (lambda o: o["card"].update(title="Hotels in {dest"), "title|expected '}'"),
         (lambda o: o["card"].update(title="Hotels in {dest:d}"), "nothing after the name"),
