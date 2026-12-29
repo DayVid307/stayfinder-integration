@@ -185,7 +185,7 @@ All decisions and their costs are in [design-decisions.md](docs/design-decisions
 - **Backend and frontend tests** cover the rules and the failure cases: every kind of notification, two identical notifications at the same moment, limits under simultaneous requests, broken config files, and dates around New Year and leap days.
 - **A test of the running container** books from the chat and from both websites, using the real `config/offers.yaml`, and follows each booking to its click and offer. It also checks a re-send, a conflict, a wrong signature, config edits without a restart, that data survives a restart, and that an invalid offers file stops the app with a clear message. It calls the servers over HTTP and doesn't run the page's own code.
 - **CI** runs all of this, plus lint and type checks, on every pull request.
-- **By hand**, the walkthrough above was followed in a Chromium browser, from a fresh clone.
+- **The walkthrough above** was run step by step in Google Chrome, from a fresh clone, by a temporary script that clicked and typed. That script isn't part of the project.
 
 To run the checks yourself: `make smoke` tests the container (needs Docker and `python3`). `make setup`, then `make check`, runs everything else (needs Python 3.12 and Node 22).
 
