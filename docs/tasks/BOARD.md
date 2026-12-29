@@ -17,7 +17,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T12 React mock browser | T11 | done | [12](https://github.com/DayVid307/stayfinder-integration/pull/12) |
 | T13 React admin page | T12 | done | [13](https://github.com/DayVid307/stayfinder-integration/pull/13) |
 | T08 End-to-end check and README | all, including T09 to T13 | done | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
-| T14 Site offers only after a search | T08 | building | |
+| T14 Site offers only after a search | T08 | ready to merge | [15](https://github.com/DayVid307/stayfinder-integration/pull/15) |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 

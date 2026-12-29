@@ -98,6 +98,8 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 - **`must_have`** (`show_on.sites.must_have` in the offers file) lists the details an address needs before the offer appears on a site. For StayFinder it is `[dest]`. It must name at least one detail, and every listed vendor must map each of them to a URL parameter. Otherwise the file is invalid. It is separate from a detail's `required`, which is about the click, and doesn't apply to chat.
 - **`must_have` is checked twice:** in the browser before any offer request, and again in the backend after unusable values are dropped. If one is missing there, the reply is no offer and nothing is recorded as shown.
 - **When a site's offer is asked for:** on every address change the browser works out its matches again. It asks the backend only if they differ from the last ones in offer, domain or mapped details. Otherwise it keeps the current popup, or the current "no offer". Reloading, or returning after an address with no match, asks again.
+- **Searching again with nothing changed** adds no history entry and keeps the popup.
+- **If the site rules can't be fetched,** the popup for the same search stays, and a different search gets no offer.
 - **On a site, the card starts as a small popup** drawn by the browser window over the page. Clicking it opens the card, which can be closed again. The backend records the offer as shown when it returns the card, so opening the popup sends nothing.
 - **An address with no match**, such as a site's home page, removes the popup. An answer that arrives after the user has moved on is ignored.
 - **A failed offer request on a site** counts as "no offer" until the matches change or the user reloads. The vendor's page is never affected.
