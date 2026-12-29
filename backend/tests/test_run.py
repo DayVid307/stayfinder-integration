@@ -5,7 +5,7 @@ import signal
 import socket
 import subprocess
 import sys
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -148,3 +148,42 @@ def test_missing_secret_stops_startup(env: dict[str, str]) -> None:
         _, log = process.communicate(timeout=10)
     assert process.returncode == 1
     assert "STAYFINDER_SECRET must be set" in log
+
+
+@pytest.mark.usefixtures("frontend_build")
+@pytest.mark.parametrize(
+    ("damage", "problem"),
+    [
+        (lambda text: text.replace("share_of_users: 100", "share_of_users: 150"), "share_of_users: Input"),
+        (lambda text: text.replace("partner: stayfinder", "partner: nobody"), "unknown partner 'nobody'"),
+        (lambda text: "offers: [", "line 1"),
+        (lambda text: None, "No such file"),
+    ],
+    ids=["bad value", "unknown partner", "bad YAML", "missing"],
+)
+def test_invalid_offers_file_stops_startup_with_one_message(
+    env: dict[str, str],
+    offers_file: Path,
+    tmp_path: Path,
+    damage: Callable[[str], str | None],
+    problem: str,
+) -> None:
+    broken = tmp_path / "offers.yaml"
+    content = damage(offers_file.read_text())
+    if content is not None:
+        broken.write_text(content)
+    with start({**env, "OFFERS_FILE": str(broken)}) as process:
+        _, log = process.communicate(timeout=10)
+    assert process.returncode == 1
+    assert log.startswith(f"Can't start: {broken}: ")
+    assert problem in log
+    assert "Traceback" not in log
+
+
+@pytest.mark.usefixtures("frontend_build")
+def test_unexpected_error_keeps_its_traceback(env: dict[str, str], tmp_path: Path) -> None:
+    with start({**env, "DATABASE_PATH": str(tmp_path)}) as process:  # a folder, not a file
+        _, log = process.communicate(timeout=10)
+    assert process.returncode == 1
+    assert "Traceback" in log
+    assert "unable to open database file" in log

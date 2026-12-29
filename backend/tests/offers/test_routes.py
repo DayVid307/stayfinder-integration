@@ -7,12 +7,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from httpx import Response
 
 import app.offers
+from app.offers.config import OffersFileError
 from app.offers.routes import NO_OFFER_REPLY, OFFER_REPLY, UNKNOWN_SENTENCE_REPLY
+from app.server import create_app
 from app.settings import Settings
 
 from .conftest import OffersFile, Timer
@@ -273,11 +274,10 @@ def test_breaking_the_file_keeps_offers_working(
     assert shoe_client.post("/api/chat", json=CHAT).json()["offer"]
 
 
-def test_invalid_file_stops_startup(shoes: OffersFile, shoe_app: FastAPI) -> None:
-    shoes.offer["partner"] = "nobody"
-    shoes.save()
-    with pytest.raises(Exception, match="unknown partner 'nobody'"), TestClient(shoe_app):
-        pass
+def test_app_is_not_created_with_an_invalid_file(shoes: OffersFile, app_settings: Settings) -> None:
+    settings = Settings(**{**vars(app_settings), "offers_file": shoes.path})
+    with pytest.raises(OffersFileError, match="unknown partner 'shoeshop'"):  # only the tests have it
+        create_app(settings)
 
 
 def test_shared_offer_code_names_no_partner_or_detail() -> None:

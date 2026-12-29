@@ -77,15 +77,17 @@ def test_next_offer_is_used_when_the_first_is_limited(
 
 @pytest.mark.anyio
 async def test_daily_limit_holds_for_simultaneous_chat_and_site_requests(
-    shoes: OffersFile, shoe_app: FastAPI, db: Database
+    shoes: OffersFile, shoe_app: FastAPI, db: Database, timer: Timer
 ) -> None:
     shoes.offer["limits"]["max_per_user_per_day"] = 5
     shoes.save()
+    timer.seconds += 10
     transport = httpx.ASGITransport(shoe_app)
     async with (
         shoe_app.router.lifespan_context(shoe_app),
         httpx.AsyncClient(transport=transport, base_url="http://test") as client,
     ):
+        await client.get("/api/site-rules")  # makes the app read the new limit before the rush
         requests = [("/api/chat", CHAT), ("/api/offers/site", SITE)] * 15
         responses = await asyncio.gather(*(client.post(path, json=body) for path, body in requests))
 
