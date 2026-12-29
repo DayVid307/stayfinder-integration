@@ -35,18 +35,25 @@ export function sendMessage(
   return requestJson("/api/chat", { user_id: userId, conversation_id: conversationId, message });
 }
 
-/** Where an offer appears on websites. `fields` maps our detail names to the site's URL names. */
+/** A listed site. `fields` maps our detail names to the names in the site's addresses. */
+export interface Vendor {
+  domain: string;
+  gather_info_seconds: number; // how long to collect details after a search
+  fields: Record<string, string>;
+}
+
+/** The sites whose searches lead to an offer. */
 export interface SiteRule {
   offer_id: string;
   priority: number;
-  must_have: string[]; // details an address needs before the offer appears
-  vendors: { domain: string; fields: Record<string, string> }[];
+  must_have: string[]; // details an address needs to start the timer
+  vendors: Vendor[];
 }
 
-/** An offer that fits a website, with the details found in its address. */
+/** An offer that fits the user's searches, with the details found in their addresses. */
 export interface SiteMatch {
   offer_id: string;
-  domain: string; // as listed in the rules, not the host that was visited
+  domain: string; // where the timer started, as listed in the rules, not the host that was visited
   details: Record<string, string>;
 }
 

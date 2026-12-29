@@ -131,17 +131,38 @@
   z-index: 1;
   top: 0.6rem;
   right: 1rem;
+  max-width: calc(100% - 2rem); /* a long title is cut off, so the X stays reachable */
 }
 
 .offer-popup {
+  display: flex;
+  border: 1px solid #fff;
+  border-radius: var(--mantine-radius-md);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.offer-open {
+  min-width: 0;
   height: auto;
   padding: 0.4rem 0.8rem;
-  border: 1px solid #fff;
-  box-shadow: var(--mantine-shadow-md);
+  border-radius: var(--mantine-radius-md) 0 0 var(--mantine-radius-md);
   text-align: left;
 }
 
-.offer-popup small {
+.offer-dismiss {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: auto;
+  border-left: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 0 var(--mantine-radius-md) var(--mantine-radius-md) 0;
+}
+
+.offer-open span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.offer-open small {
   display: block;
   font-weight: 400;
 }

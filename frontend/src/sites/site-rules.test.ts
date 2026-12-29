@@ -46,9 +46,9 @@ test.each(["not JSON", "null", "{}", "[]", `{"savedAt":${START}}`, `{"savedAt":"
   },
 );
 
-test("a list saved before must_have existed is not used", async () => {
-  const old = [{ offer_id: "old", priority: 1, vendors: [] }];
-  localStorage.setItem("site_rules", JSON.stringify({ savedAt: START, rules: old }));
+test("a list saved before gather_info_seconds existed is not used", async () => {
+  const old = [{ offer_id: "old", priority: 1, must_have: [], vendors: [] }];
+  localStorage.setItem("site_rules_v2", JSON.stringify({ savedAt: START, rules: old }));
   await currentSiteRules();
   expect(getSiteRules).toHaveBeenCalledTimes(1);
 });

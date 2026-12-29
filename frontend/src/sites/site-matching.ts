@@ -1,23 +1,20 @@
-import type { SiteMatch, SiteRule } from "../shared/api";
+import type { SiteRule, Vendor } from "../shared/api";
+
+/** What an address on a listed site tells us. `details` is empty on a home page. */
+export interface SiteVisit {
+  vendor: Vendor;
+  details: Record<string, string>;
+}
 
 /**
- * Finds the offers that fit an address, highest priority first. This runs in the browser so
- * that our server never learns which sites the user visits.
+ * Reads an address for one offer, or gives null if the site isn't listed for it. This runs in
+ * the browser so that our server never learns which sites the user visits.
  */
-export function findMatches(address: string, rules: SiteRule[]): SiteMatch[] {
-  if (!URL.canParse(address)) return [];
+export function readVisit(address: string, rule: SiteRule): SiteVisit | null {
+  if (!URL.canParse(address)) return null;
   const { hostname, searchParams } = new URL(address);
-
-  const matches: SiteMatch[] = [];
-  for (const rule of [...rules].sort((a, b) => b.priority - a.priority)) {
-    const vendor = rule.vendors.find(({ domain }) => isOnDomain(hostname, domain));
-    if (!vendor) continue;
-    const details = readDetails(searchParams, vendor.fields);
-    // Without these, such as on a site's home page, we don't know yet what the user wants.
-    if (!rule.must_have.every((name) => name in details)) continue;
-    matches.push({ offer_id: rule.offer_id, domain: vendor.domain, details });
-  }
-  return matches;
+  const vendor = rule.vendors.find(({ domain }) => isOnDomain(hostname, domain));
+  return vendor ? { vendor, details: readDetails(searchParams, vendor.fields) } : null;
 }
 
 /** True for the domain and its subdomains. The dot keeps out names that only end the same way. */

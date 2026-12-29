@@ -1,7 +1,7 @@
 import { getSiteRules, type SiteRule } from "../shared/api";
 
 export const SITE_RULES_MAX_AGE_MS = 60_000;
-const STORAGE_KEY = "site_rules_v2"; // v2: lists saved before `must_have` existed are ignored
+const STORAGE_KEY = "site_rules_v3"; // v3: lists saved before `gather_info_seconds` existed are ignored
 
 /** The site rules, fetched at most about once a minute rather than on every page visit. */
 export async function currentSiteRules(): Promise<SiteRule[]> {
