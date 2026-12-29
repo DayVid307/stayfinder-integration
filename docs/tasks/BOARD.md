@@ -18,7 +18,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T13 React admin page | T12 | done | [13](https://github.com/DayVid307/stayfinder-integration/pull/13) |
 | T08 End-to-end check and README | all, including T09 to T13 | done | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
 | T14 Site offers only after a search | T08 | done | [15](https://github.com/DayVid307/stayfinder-integration/pull/15) |
-| T15 Site offers on a timer | T14 | planning | |
+| T15 Site offers on a timer | T14 | building | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -199,7 +199,7 @@ Done when:
 - the popup can be dismissed with the keyboard and the mouse. Closing the card only shrinks it back to the popup
 - after a dismissal, a refusal or a failed request, the same site starts nothing, and a search on a different listed site starts a new timer
 - reloading the real page clears everything. The mock browser's reload button doesn't
-- an offers file with a missing, zero or non-numeric `gather_info_seconds` is rejected
+- an offers file with a missing `gather_info_seconds`, or one that isn't a whole number from 1 to 3600, is rejected
 - the tests use a fake clock, so they don't wait
 - chat offers behave as before
 - the README matches: the walkthrough with its waiting time, "How a site is matched", the sequence diagram, the decisions table, the daily limit note and the assumptions. The changed walkthrough steps were followed in a browser
