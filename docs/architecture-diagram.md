@@ -20,7 +20,7 @@
 | Chat panel | Our server | `GET /api/chat/suggestions` | Nothing; gets example sentences |
 | Chat panel | Our server | `POST /api/chat` | User ID, conversation ID and message; gets a reply, with an offer if one matches |
 | Browser window | Our server | `GET /api/site-rules` | Nothing; gets the sites where offers appear |
-| Browser window | Our server | `POST /api/offers/site` | User ID, conversation ID, offer ID, the domain where the timer started and the collected trip details, never a full address; gets an offer or none |
+| Browser window | Our server | `POST /api/offers/site` | User ID, conversation ID, offer ID, the site's listed domain and the collected trip details, never a full address; gets an offer or none |
 | Offer card (**1**) | Our server | `GET /go/{shown_id}` | Trip details; gets the redirect (**2**) |
 | Browser's new tab (**3**) | StayFinder's server | `GET /search` | `dest`, `checkin`, `checkout`, `adults`, `aff` (our affiliate ID), `subid` |
 | Browser's new tab (**3**) | StayFinder's server | `POST /book` | The booking; gets a confirmation |

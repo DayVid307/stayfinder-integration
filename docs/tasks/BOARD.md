@@ -19,6 +19,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T08 End-to-end check and README | all, including T09 to T13 | done | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
 | T14 Site offers only after a search | T08 | done | [15](https://github.com/DayVid307/stayfinder-integration/pull/15) |
 | T15 Site offers on a timer | T14 | done | [16](https://github.com/DayVid307/stayfinder-integration/pull/16) |
+| T16 Site offers stay on their site | T15 | planning | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -203,3 +204,24 @@ Done when:
 - the tests use a fake clock, so they don't wait
 - chat offers behave as before
 - the README matches: the walkthrough with its waiting time, "How a site is matched", the sequence diagram, the decisions table, the daily limit note and the assumptions. The changed walkthrough steps were followed in a browser
+
+## T16 Site offers stay on their site
+
+A site offer now belongs to one visit to one listed site, like an ad on that site. It replaces T15's offer that followed the user across the browser. Decided by David after T15. The full rules are in `architecture.md`, from "The site offer belongs to one visit to one listed site".
+
+**Stays from T15:** the timer, `gather_info_seconds`, `must_have`, one request when the timer ends, the popup with its X, and the card's minus.
+
+**Goes away:** adding details from another site, the popup on other pages, and the "last site that gave details" rule.
+
+Done when:
+- a search with a city starts the timer, and the popup appears on that site when it ends, also on its home page
+- later searches on the same site update the details until the timer ends
+- leaving for another site or the new tab page, before or after the timer ends, wipes the timer, the details and the popup at once, even while the site rules are loading
+- an answer that arrives after leaving shows nothing, also when the user is already back on the site
+- coming back starts from zero, and a new search with a city can bring a new offer
+- a dismissed site stays quiet after leaving and coming back, and other listed sites still work
+- after a refusal or a failed request, nothing more is asked during that visit
+- a visible offer and the values typed in its card survive searches and the mock reload button on the same site
+- the backend again keeps only the details the credited site maps
+- unused code from T15 is gone, and the result is no longer than before
+- the README matches: the walkthrough, "How a site is matched", the sequence diagram, the decisions table and the assumptions. The changed walkthrough steps were followed in a browser
