@@ -104,7 +104,8 @@ def ask_site(domain: str, details: dict) -> dict | None:
 def visit(domain: str, address: str) -> dict | None:
     """Read the address with the names in the rules, as the browser does, and ask for an offer.
 
-    The browser wouldn't ask without the must_have details. We do, to check that the server refuses.
+    The browser would first run its timer, and only with the must_have details. We ask at once,
+    and also without them, to check that the server refuses.
     """
     vendors = get_json("/api/site-rules")["offers"][0]["vendors"]
     fields = next((vendor["fields"] for vendor in vendors if vendor["domain"] == domain), None)

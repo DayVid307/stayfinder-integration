@@ -26,6 +26,10 @@ def sentence_details(offer: Any) -> Any:
     return offer["show_on"]["chat"]["simple_sentence_match"][0]["details"]
 
 
+def first_vendor(offer: Any) -> Any:
+    return offer["show_on"]["sites"]["vendors"][0]
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [
@@ -41,8 +45,14 @@ def sentence_details(offer: Any) -> Any:
         (lambda o: sentence_details(o).update(checkin="20270108"), "checkin is not a date"),
         (lambda o: sentence_details(o).update(adults="two"), "adults is not a number"),
         (lambda o: sentence_details(o).update(dest="next_weekend_start"), "dest is not a text"),
-        (lambda o: o["show_on"]["sites"]["vendors"][0]["fields"].update(city="c"), "unknown details: city"),
-        (lambda o: o["show_on"]["sites"]["vendors"][0].update(domain="https://a.example"), "domain"),
+        (lambda o: first_vendor(o)["fields"].update(city="c"), "unknown details: city"),
+        (lambda o: first_vendor(o).update(domain="https://a.example"), "domain"),
+        (lambda o: first_vendor(o).pop("gather_info_seconds"), "gather_info_seconds: Field required"),
+        (lambda o: first_vendor(o).update(gather_info_seconds=0), "gather_info_seconds"),
+        (lambda o: first_vendor(o).update(gather_info_seconds=3601), "gather_info_seconds"),
+        (lambda o: first_vendor(o).update(gather_info_seconds="15"), "gather_info_seconds"),
+        (lambda o: first_vendor(o).update(gather_info_seconds=15.5), "gather_info_seconds"),
+        (lambda o: first_vendor(o).update(gather_info_seconds=True), "gather_info_seconds"),
         (lambda o: o["show_on"]["sites"].pop("must_have"), "must_have"),
         (lambda o: o["show_on"]["sites"].update(must_have=[]), "must_have"),
         (lambda o: o["show_on"]["sites"].update(must_have=["city"]), "must_have uses unknown details: city"),

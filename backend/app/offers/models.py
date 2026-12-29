@@ -45,12 +45,14 @@ class ChatRules(_Model):
 
 class Vendor(_Model):
     domain: str = Field(pattern=r"^[a-z0-9.-]+$")  # a bare domain, not a URL
+    # How long to collect details after a search. The limit catches milliseconds typed by mistake.
+    gather_info_seconds: int = Field(ge=1, le=3600)
     fields: dict[str, str]  # our detail name to the vendor's URL parameter
 
 
 class SiteRules(_Model):
     enabled: bool
-    must_have: list[str] = Field(min_length=1)  # details an address needs before the offer appears
+    must_have: list[str] = Field(min_length=1)  # details an address needs to start the timer
     vendors: list[Vendor]
 
 
