@@ -16,7 +16,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T11 Group frontend files by feature | T10 | done | [11](https://github.com/DayVid307/stayfinder-integration/pull/11) |
 | T12 React mock browser | T11 | done | [12](https://github.com/DayVid307/stayfinder-integration/pull/12) |
 | T13 React admin page | T12 | done | [13](https://github.com/DayVid307/stayfinder-integration/pull/13) |
-| T08 End-to-end check and README | all, including T09 to T13 | building | |
+| T08 End-to-end check and README | all, including T09 to T13 | ready to merge | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -91,7 +91,7 @@ Done when:
 
 ## T09 Architecture diagram
 
-One complete diagram of the components and how they talk to each other, drawn in Mermaid so GitHub displays it and it can be edited as text. It lives in `docs/architecture-diagram.md`, and T08 puts it in the README. The sequence diagram stays in T08.
+One complete diagram of the components and how they talk to each other, drawn in Mermaid so GitHub displays it and it can be edited as text. It lives in the README, and `docs/architecture-diagram.md` explains how to read it. The sequence diagram stays in T08.
 
 It is drawn now from the design and the T01 code, showing the finished system. T08 checks it again once everything is built.
 
