@@ -19,7 +19,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T08 End-to-end check and README | all, including T09 to T13 | done | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
 | T14 Site offers only after a search | T08 | done | [15](https://github.com/DayVid307/stayfinder-integration/pull/15) |
 | T15 Site offers on a timer | T14 | done | [16](https://github.com/DayVid307/stayfinder-integration/pull/16) |
-| T16 Site offers stay on their site | T15 | building | |
+| T16 Site offers stay on their site | T15 | ready to merge | [17](https://github.com/DayVid307/stayfinder-integration/pull/17) |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
