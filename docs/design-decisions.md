@@ -48,7 +48,7 @@ This records each decision made so far for the home assignment, why it was made,
 
 **One code module per partner.** It has three functions: `buildLink`, `readNotification` and `validate`.
 
-- Why: link formats, signatures and rules such as “checkout after check-in” differ per partner. A new site needs only config. A new partner needs config and one module.
+- Why: link formats, signatures and rules such as “checkout after check-in” differ per partner. A new site needs only config. A new partner needs config, one module, a line in `partners/registry.py`, and its own settings such as a secret.
 - Rejected: putting partner logic in config, where signature checks are hard to express.
 
 **The agreed schema.** An offer has `id`, `enabled`, `partner`, `priority`, `details`, `show_on`, `card` and `limits`. The full version is in the project file `config/offers.yaml`.

@@ -27,7 +27,8 @@ frontend/               React and TypeScript, built into static files served on 
   src/admin/            admin page
   src/shared/           used by more than one page: theme, API calls, offer card, small helpers
 config/offers.yaml      offer rules, edited by the product team
-scripts/docker_smoke.sh checks the Docker setup
+scripts/docker_smoke.sh checks the Docker setup, then runs end_to_end.py
+scripts/end_to_end.py   books from a chat offer and a website offer in the running container
 Makefile                setup, check, run, smoke
 docs/
 ```
