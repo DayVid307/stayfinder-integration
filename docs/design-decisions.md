@@ -6,7 +6,7 @@ This records each decision made so far for the home assignment, why it was made,
 
 ## The flow in short
 
-1. The user types in the chat panel or opens a vendor’s page. An offer appears.
+1. The user types in the chat panel or searches on a vendor’s site. An offer appears.
 2. The user clicks it. Our backend saves the click with a random ID and redirects to StayFinder with that ID as `subid`.
 3. The user books. StayFinder’s server calls our backend with the same `subid`, and we link the booking to the click.
 
@@ -106,7 +106,7 @@ This records each decision made so far for the home assignment, why it was made,
 **Details are read from the vendor’s URL.** Each vendor’s own field names are mapped in the config.
 
 - Rejected: regular expressions, which are easy to break in a config file. Separate code per vendor, which needs a developer each time.
-- Assumption for the README: vendors’ URL formats are stable and contain every detail we need.
+- Assumption for the README: vendors’ URL formats are stable and contain at least the `must_have` details.
 
 **Sample pages have pretend addresses.** Everything really runs on `localhost`, so the browser window matches against an address such as `https://www.staybook.example/search?...`.
 
