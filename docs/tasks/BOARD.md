@@ -17,7 +17,7 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T12 React mock browser | T11 | done | [12](https://github.com/DayVid307/stayfinder-integration/pull/12) |
 | T13 React admin page | T12 | done | [13](https://github.com/DayVid307/stayfinder-integration/pull/13) |
 | T08 End-to-end check and README | all, including T09 to T13 | done | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
-| T14 Site offers only after a search | T08 | todo | |
+| T14 Site offers only after a search | T08 | planning | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -169,8 +169,6 @@ Today a listed domain is enough to show an offer, so it would appear even on a s
 **Demo:** StayBook and Agodo open on a home page with a clean address. Their search form changes the address, and its dates are optional.
 
 **Not included:** telling apart different products on one site. If several offers fit, priority decides. The README states this as an assumption.
-
-Before the builder starts, the coordinator updates `design-decisions.md` and `architecture.md`.
 
 Done when:
 - a home page shows no popup and makes no offer request

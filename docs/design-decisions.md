@@ -90,6 +90,14 @@ This records each decision made so far for the home assignment, why it was made,
 - Two mock vendors, StayBook and Agodo, both listed. Their URLs use different names for the same details, which shows the mapping.
 - An unlisted third site, TripNest, was dropped: two examples are enough. Automated tests cover sites that aren't listed, and removing a vendor from the config shows it live.
 
+**A site's offer appears only after a search.** The address must contain the details the offer lists as `must_have`. For StayFinder that is the city. Dates and adults are optional, and the card asks for them.
+
+- Why: a listed domain alone would show an offer on the site's home page, before we know what the user wants. The brief asks for the right moment.
+- A new offer is requested only when the site or a mapped detail changes, so sorting results or opening page 2 doesn't use up the daily limit.
+- Rejected: the domain alone, which is how it worked first. Requiring every detail, which loses users who search without dates.
+- Assumption for the README: one product per site. If several offers fit, priority decides. Telling products apart would also need checks on parameter values.
+- The sample sites open on a home page with a clean address, and their search form changes it.
+
 **Matching happens in the browser.** Our backend is called only after a match.
 
 - Why: the server never receives the user’s browsing history.

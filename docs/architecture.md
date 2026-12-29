@@ -56,7 +56,7 @@ Request logs contain only method, path and status. Query strings carry signature
 | `GET /healthz` | 200 when ready |
 | `GET /api/chat/suggestions` | `{sentences: string[]}` from enabled chat offers |
 | `POST /api/chat` | `{user_id, conversation_id, message}` → `{reply, offer: Card or null}` |
-| `GET /api/site-rules` | `{offers: [{offer_id, priority, vendors: [{domain, fields}]}]}`, enabled site offers only |
+| `GET /api/site-rules` | `{offers: [{offer_id, priority, must_have, vendors: [{domain, fields}]}]}`, enabled site offers only |
 | `POST /api/offers/site` | `{user_id, conversation_id, offer_id, domain, details}` → `{offer: Card or null}` |
 | `GET /go/{shown_id}?<detail>=<value>` | Validates, saves a click, replies 302 to the partner |
 | `GET /partners/{partner}/notification` | Receives booking notifications |
@@ -94,9 +94,12 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 - **Site privacy:** the browser sends the matched domain and mapped details, never the full address. `domain` is the listed domain exactly as `/api/site-rules` gave it, not the page's host. The backend checks it again against the current rules, and replies with no offer if anything no longer matches.
 - **Several matches:** the highest `priority` that passes its limits wins. In chat the backend picks it. On sites the browser asks for its matches one at a time, in priority order, until it gets a card.
 - **One match per offer on sites:** if two of an offer's listed domains fit the address, the first one listed is used.
-- **Missing site details:** a URL parameter that is absent, empty or repeated is left out, so the card asks for it.
+- **Missing site details:** a URL parameter that is absent, empty or repeated is left out. If the detail is listed in the offer's `must_have`, the offer doesn't match. Otherwise the card asks for it.
+- **`must_have`** (`show_on.sites.must_have` in the offers file) lists the details an address needs before the offer appears on a site. For StayFinder it is `[dest]`. It must name at least one detail, and every listed vendor must map each of them to a URL parameter. Otherwise the file is invalid. It is separate from a detail's `required`, which is about the click, and doesn't apply to chat.
+- **`must_have` is checked twice:** in the browser before any offer request, and again in the backend after unusable values are dropped. If one is missing there, the reply is no offer and nothing is recorded as shown.
+- **When a site's offer is asked for:** on every address change the browser works out its matches again. It asks the backend only if they differ from the last ones in offer, domain or mapped details. Otherwise it keeps the current popup, or the current "no offer". Reloading, or returning after an address with no match, asks again.
 - **On a site, the card starts as a small popup** drawn by the browser window over the page. Clicking it opens the card, which can be closed again. The backend records the offer as shown when it returns the card, so opening the popup sends nothing.
-- **Leaving a site** removes its popup. An answer that arrives after the user has moved on is ignored.
+- **An address with no match**, such as a site's home page, removes the popup. An answer that arrives after the user has moved on is ignored.
 - **A failed request on a site** shows no offer and stops there. The vendor's page is never affected.
 - **The browser keeps the site rules for 60 seconds** in `localStorage`. After an edit, the backend applies it within about 10 seconds, and the browser's own list catches up within about 70.
 - **`share_of_users`:** a stable hash of offer ID and user ID, so a user's answer doesn't change between requests.
