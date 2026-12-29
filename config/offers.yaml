@@ -22,6 +22,9 @@ offers:
             details: { dest: Rome }
       sites:
         enabled: true
+        # The site's address must contain these before the offer appears there.
+        # Different from "required" above, which means: needed before the user can click.
+        must_have: [dest]
         vendors:                               # left: our name, right: the vendor's URL name
           - domain: staybook.example
             fields: { dest: city, checkin: from, checkout: to, adults: guests }

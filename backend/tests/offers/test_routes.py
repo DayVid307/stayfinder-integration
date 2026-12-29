@@ -142,6 +142,7 @@ def test_site_rules(shoe_client: TestClient) -> None:
             {
                 "offer_id": "shoes",
                 "priority": 10,
+                "must_have": ["model"],
                 "vendors": [
                     {"domain": "shoes.example", "fields": {"model": "m", "size": "s", "pickup": "p"}},
                     {"domain": "boots.example", "fields": {"model": "name"}},
@@ -162,10 +163,57 @@ def test_site_offer(shoe_client: TestClient, app_settings: Settings) -> None:
 def test_unusable_site_details_are_asked_for_and_not_saved(
     shoe_client: TestClient, app_settings: Settings
 ) -> None:
-    details = {"model": "  ", "size": "99", "pickup": "2020-01-01", "unknown": "x"}
+    details = {"model": "Trail", "size": "99", "pickup": "2020-01-01", "unknown": "x"}
     card = shoe_client.post("/api/offers/site", json={**SITE, "details": details}).json()["offer"]
-    assert values(card) == {"model": None, "size": None, "pickup": None}
-    assert shown_rows(app_settings)[0]["details"] == "{}"
+    assert values(card) == {"model": "Trail", "size": None, "pickup": None}
+    assert json.loads(shown_rows(app_settings)[0]["details"]) == {"model": "Trail"}
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        {},
+        {"model": "Trail"},
+        {"model": "  ", "size": "42"},
+        {"model": "Trail", "size": "99"},  # the partner refuses this size
+    ],
+    ids=["nothing", "one missing", "one blank", "one unusable"],
+)
+def test_site_offer_without_a_must_have_detail(
+    shoes: OffersFile, shoe_client: TestClient, app_settings: Settings, timer: Timer, details: dict[str, str]
+) -> None:
+    sites = shoes.offer["show_on"]["sites"]
+    sites["must_have"] = ["model", "size"]
+    sites["vendors"] = sites["vendors"][:1]  # the other one has no size in its addresses
+    shoes.save()
+    timer.seconds += 10
+    response = shoe_client.post("/api/offers/site", json={**SITE, "details": details})
+    assert (response.status_code, response.json()) == (200, {"offer": None})
+    assert shown_rows(app_settings) == []
+    # Chat asks for them instead.
+    assert shoe_client.post("/api/chat", json=CHAT).json()["offer"]
+
+
+def test_limits_apply_to_every_new_search(shoes: OffersFile, shoe_client: TestClient, timer: Timer) -> None:
+    shoes.offer["limits"]["max_per_user_per_day"] = 1
+    shoes.save()
+    timer.seconds += 10
+    first, second = SITE | {"details": {"model": "Trail"}}, SITE | {"details": {"model": "Road"}}
+    assert shoe_client.post("/api/offers/site", json=first).json()["offer"]
+    assert shoe_client.post("/api/offers/site", json=second).json() == {"offer": None}
+
+
+def test_hotel_search_with_only_a_city(client: TestClient) -> None:
+    body = {**IDS, "offer_id": "stayfinder-hotels", "domain": "staybook.example"}
+    card = client.post("/api/offers/site", json={**body, "details": {"dest": "Rome"}}).json()["offer"]
+    assert values(card) == {"dest": "Rome", "checkin": None, "checkout": None, "adults": None}
+
+
+def test_hotel_dates_in_the_wrong_order(client: TestClient) -> None:
+    details = {"dest": "Rome", "checkin": "2100-01-08", "checkout": "2100-01-05", "adults": "2"}
+    body = {**IDS, "offer_id": "stayfinder-hotels", "domain": "staybook.example", "details": details}
+    card = client.post("/api/offers/site", json=body).json()["offer"]
+    assert values(card) == {**details, "checkout": None}
 
 
 def test_site_text_is_not_treated_as_a_date_name_or_a_placeholder(shoe_client: TestClient) -> None:

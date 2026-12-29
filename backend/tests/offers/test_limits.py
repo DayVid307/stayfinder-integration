@@ -16,7 +16,7 @@ from .conftest import OffersFile, Timer
 
 IDS = {"user_id": "user-1", "conversation_id": "talk-1"}
 CHAT = {**IDS, "message": "shoes"}
-SITE = {**IDS, "offer_id": "shoes", "domain": "shoes.example", "details": {}}
+SITE = {**IDS, "offer_id": "shoes", "domain": "shoes.example", "details": {"model": "Trail"}}
 
 
 def ask(client: TestClient, **changes: str) -> Any:

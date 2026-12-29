@@ -67,6 +67,7 @@ class VendorRule(BaseModel):
 class SiteRule(BaseModel):
     offer_id: str
     priority: int
+    must_have: list[str]  # details an address needs before the offer appears
     vendors: list[VendorRule]
 
 
@@ -89,9 +90,10 @@ async def chat_suggestions(services: ServicesDep) -> Suggestions:
 async def chat(request: ChatRequest, services: ServicesDep) -> ChatResponse:
     config = await services.offers.current()
     now = clock.utc_now()
-    matches = match_message(config, request.message, now.date())
-    if not matches:
+    found = match_message(config, request.message, now.date())
+    if not found:
         return ChatResponse(reply=UNKNOWN_SENTENCE_REPLY, offer=None)
+    matches = [keep_usable_details(services, match) for match in found]
 
     visit = Visit(request.user_id, request.conversation_id, surface="chat", vendor_domain=None, now=now)
     card = await show_offer(services, matches, visit)
@@ -106,6 +108,7 @@ async def site_rules(services: ServicesDep) -> SiteRulesResponse:
             SiteRule(
                 offer_id=offer.id,
                 priority=offer.priority,
+                must_have=offer.show_on.sites.must_have,
                 vendors=[
                     VendorRule(domain=vendor.domain, fields=vendor.fields)
                     for vendor in offer.show_on.sites.vendors
@@ -119,8 +122,13 @@ async def site_rules(services: ServicesDep) -> SiteRulesResponse:
 @router.post("/api/offers/site")
 async def site_offer(request: SiteOfferRequest, services: ServicesDep) -> SiteOfferResponse:
     config = await services.offers.current()
-    match = match_site(config, request.offer_id, request.domain, request.details)
-    if match is None:
+    found = match_site(config, request.offer_id, request.domain, request.details)
+    if found is None:
+        return SiteOfferResponse(offer=None)
+    # The browser checked must_have too, but its rules may be old, and it can't know which
+    # values the partner would refuse.
+    match = keep_usable_details(services, found)
+    if any(name not in match.details for name in match.offer.show_on.sites.must_have):
         return SiteOfferResponse(offer=None)
 
     visit = Visit(
@@ -133,13 +141,14 @@ async def site_offer(request: SiteOfferRequest, services: ServicesDep) -> SiteOf
     return SiteOfferResponse(offer=await show_offer(services, [match], visit))
 
 
+def keep_usable_details(services: Services, match: Match) -> Match:
+    partner = services.partners[match.offer.partner]
+    return Match(match.offer, usable_details(partner, match.details))
+
+
 async def show_offer(services: Services, matches: Sequence[Match], visit: Visit) -> Card | None:
-    """Show the first match that passes its limits, keeping only the details that can be used."""
-    checked = [
-        Match(match.offer, usable_details(services.partners[match.offer.partner], match.details))
-        for match in matches
-    ]
-    saved = await save_first_allowed(services.db, checked, visit)
+    """Show the first match that passes its limits."""
+    saved = await save_first_allowed(services.db, matches, visit)
     if saved is None:
         return None
     shown_id, match = saved
