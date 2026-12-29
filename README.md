@@ -51,7 +51,7 @@ Steps 1 to 5 are the main flow and take about two minutes. You'll use the **main
 
 **What StayFinder can send us**, all in the admin tab
 
-10. **The same notification again.** Under **Sent notifications**, find the row with `amount: 412.50` and click **Re-send**. You should see "Accepted (200)" at the top. The booking now says "Received 2 times", and there is still only one booking for that order.
+10. **The same notification again.** Under **Sent notifications**, find the row of the StayBook order (`amount: 412.50`) and click **Re-send**. You should see "Accepted (200)" at the top. The booking now says "Received 2 times", and there is still only one booking for that order.
 11. **A conflict.** On the same row, click **Copy to form**. Change the amount to `999.00` and click **Send**. You should see "Accepted (200)". The booking keeps 412.50 and is tagged "Conflict", with the text `Later received amount "999.00", kept "412.50"`.
 12. **A wrong signature.** In the form, set **Signature** to "Typed by hand" and click **Send**. You should see "Refused (403): Wrong signature". The bookings don't change.
 13. **An unknown click.** Reload the admin page, which resets the form, and click **Send**. You should see a new booking, TEST-1, tagged "Not linked".
@@ -59,7 +59,7 @@ Steps 1 to 5 are the main flow and take about two minutes. You'll use the **main
 **Change the offer without a restart**
 
 14. In `config/offers.yaml`, change `button: "Compare on StayFinder"` to `button: "See hotels"` and save. Wait 10 seconds. In the main tab, click an example. The new card's button says "See hotels".
-15. In the same file, under `sites:`, change `enabled: true` to `enabled: false` and save. Wait 70 seconds. In the main tab, open StayBook. No popup appears.
+15. In the same file, under `sites:`, change `enabled: true` to `enabled: false` and save. Wait 70 seconds. In the main tab, open StayBook, or press the mock browser's own reload button if it's still open. No popup appears.
 16. Undo your two edits (with git: `git checkout config/offers.yaml`).
 
 **Good to know**
