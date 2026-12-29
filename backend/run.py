@@ -18,6 +18,7 @@ import app.server
 import app.settings
 import fake_stayfinder.server
 import fake_stayfinder.settings
+from app.offers.config import OffersFileError
 from app.pages import FRONTEND_DIR
 
 logger = logging.getLogger(__name__)
@@ -44,10 +45,13 @@ def main() -> int:
     except (app.settings.SettingsError, fake_stayfinder.settings.SettingsError, OSError) as error:
         sys.exit(f"Can't start: {error}")
 
-    targets = [
-        (app.server.create_app(app_settings), app_socket),
-        (fake_stayfinder.server.create_app(fake_settings), fake_socket),
-    ]
+    try:
+        targets = [
+            (app.server.create_app(app_settings), app_socket),
+            (fake_stayfinder.server.create_app(fake_settings), fake_socket),
+        ]
+    except OffersFileError as error:  # only this one: anything unexpected keeps its traceback
+        sys.exit(f"Can't start: {error}")
     logger.info("Our product: port %d. Fake StayFinder: port %d.", app_settings.port, fake_settings.port)
     return asyncio.run(run_until_signal(targets))
 

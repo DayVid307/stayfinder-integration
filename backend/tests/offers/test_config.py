@@ -77,6 +77,20 @@ def test_unreadable_content(tmp_path: Path, content: bytes) -> None:
         load_offers_file(broken)
 
 
+def test_message_names_the_file_and_every_mistake(offers_file: Path, tmp_path: Path) -> None:
+    content = yaml.safe_load(offers_file.read_text())
+    content["offers"][0]["limits"] = {"share_of_users": 101, "max_per_user_per_day": -1}
+    changed = tmp_path / "offers.yaml"
+    changed.write_text(yaml.safe_dump(content))
+    with pytest.raises(OffersFileError) as error:
+        load_offers_file(changed)
+    assert str(error.value) == (
+        f"{changed}: "
+        "offers.0.limits.share_of_users: Input should be less than or equal to 100; "
+        "offers.0.limits.max_per_user_per_day: Input should be greater than or equal to 0"
+    )
+
+
 def test_missing_file(tmp_path: Path) -> None:
     with pytest.raises(OffersFileError):
         load_offers_file(tmp_path / "missing.yaml")
