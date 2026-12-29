@@ -174,6 +174,7 @@ Thin arrows are requests from the browser, thick arrows go from server to server
 | Sites are matched in the browser, by full domain | Keeps browsing history private | Matching on the server, or searching for words in the URL |
 | Chat matches listed sentences | Stands in for an AI's structured answer, which the brief doesn't require | Reading cities and dates from any text |
 | Missing details are asked for in the card | StayFinder needs all of them, and guesses are often wrong | Default values, or no offer |
+| React with Mantine for the pages | The open site, popup, collapsible chat and conversation are state that several parts share | Plain TypeScript, where we started: the mock browser outgrew it |
 | SQLite, and both servers in one container | One command and nothing else to set up | PostgreSQL and separate services: closer to production, but more to run |
 
 A new partner needs config, one module, a line in `partners/registry.py`, and its own settings such as a secret.
