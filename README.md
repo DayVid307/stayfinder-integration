@@ -94,7 +94,14 @@ sequenceDiagram
     Note over Server,SF: Any other reply makes StayFinder send it again.<br/>A repeated order_id never creates a second booking.
 ```
 
-The browser matches sites itself, so our server never receives the user's browsing history.
+### How a site is matched
+
+The browser matches sites itself, so our server never receives the user's browsing history. It checks each address in two steps. For example, on `https://www.staybook.example/search?city=Rome&from=2027-01-11&to=2027-01-14&guests=2`:
+
+1. **Is this a listed site?** Only the domain, `www.staybook.example`, is compared with the domains in `config/offers.yaml`. Subdomains count. A site's name elsewhere in the address doesn't, so `news.example/staybook-review` gets no offer.
+2. **Which trip is it?** Only the URL parameters that the config names for this site are read: here `city`, `from`, `to` and `guests`. The card asks for any that are missing, empty or repeated.
+
+If step 1 finds nothing, our server isn't contacted about the visit. Otherwise it gets the user ID, the listed domain and the trip details, but never the full address.
 
 ## Architecture
 
@@ -171,7 +178,7 @@ Thin arrows are requests from the browser, thick arrows go from server to server
 | A signed booking with an unknown `subid` is saved as "Not linked" | The signature proves it's real, so it shouldn't be lost | Refusing it |
 | Offer rules in a YAML file, read again every 10 seconds | The product team changes offers without code or a restart | Rules in the database: needs an admin screen |
 | Offers are general, with one code module per partner | Links, signatures and rules differ per partner. A new site needs only config | Hardcoding StayFinder, or a full rules engine |
-| Sites are matched in the browser, by full domain | Keeps browsing history private | Matching on the server, or searching for words in the URL |
+| Sites are matched in the browser, by full domain | Keeps browsing history private | Matching on the server, or searching for a site's name anywhere in the URL |
 | Chat matches listed sentences | Stands in for an AI's structured answer, which the brief doesn't require | Reading cities and dates from any text |
 | Missing details are asked for in the card | StayFinder needs all of them, and guesses are often wrong | Default values, or no offer |
 | React with Mantine for the pages | The open site, popup, collapsible chat and conversation are state that several parts share | Plain TypeScript, where we started: the mock browser outgrew it |
@@ -202,4 +209,4 @@ To run the checks yourself: `make smoke` tests the container (needs Docker and `
 
 **Left out on purpose:** a real browser extension, a real AI, and automatic retries in the fake (the Re-send button does that).
 
-**Assumed:** each site's addresses stay stable and hold every detail as a URL parameter. Sites that put details in the path aren't supported yet.
+**Assumed:** each site's addresses stay stable and hold the trip details as URL parameters, like `?city=Rome`. If a listed site puts them in the path, like `/rome/2027-01-11`, the offer still appears, but the card asks for every detail.
