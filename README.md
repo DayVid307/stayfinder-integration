@@ -44,40 +44,43 @@ Steps 1 to 10 are the main flow and take about four minutes. You'll use the **ma
 **Book from a website**
 
 7. In the main tab, click **StayBook**. You should see its home page with a search form, already filled in. No popup appears, because you haven't searched for anything yet.
-8. Click **Search**. The address in the mock browser now contains the trip. **Wait 15 seconds.** You should see a small popup at the top right, "Offer from your browser: Hotels in Rome". Until then you can click around in the mock browser. The popup appears wherever you are.
+8. Click **Search**. The address in the mock browser now contains the trip. **Stay on StayBook and wait 15 seconds.** You should see a small popup at the top right, "Offer from your browser: Hotels in Rome". Leaving StayBook before that cancels the offer.
 9. Click the popup, and a filled-in card opens. Click **Compare on StayFinder**, then **Book** in the StayFinder tab. The total is 412.50 EUR.
 10. Go to the admin tab. It refreshes when you return to it, and has a **Refresh** button. You should see a second linked booking, from "Website staybook.example", and it counts under **Websites** in the performance table.
 
-**The popup follows the user, not the site**
+**The offer belongs to the site**
 
 11. Back in the main tab, click the minus on the card. It shrinks back to the popup.
-12. Click the **X** on the popup. It disappears. StayBook won't bring it back: press the mock browser's own reload button and wait 15 seconds, and you should see no popup.
-13. Press the mock browser's Back button until you see "Where to next?". Click **Agodo**, then **Clear dates**, then **Search**. A different site starts a new timer.
-14. Press Back twice, to "Where to next?", and wait until 15 seconds have passed since the search. The popup "Hotels in São Paulo" appears there. Click it: the card has the city and the adults, and asks for the dates.
+12. Press the mock browser's Back button once, to StayBook's home page. The popup is still there.
+13. Press Back again, to "Where to next?". You left StayBook, so the popup disappears at once.
+14. Click **StayBook**, then **Search**, and wait 15 seconds. This is a new visit, so a new popup appears.
+15. Click the **X** on the popup. It disappears.
+16. Press Back twice, to "Where to next?". Click **StayBook**, then **Search**, and wait 15 seconds. No popup appears, because you dismissed the offer on this site.
+17. Press Back twice again. Click **Agodo**, then **Clear dates**, then **Search**, and wait 15 seconds. The popup "Hotels in São Paulo" appears, because a dismissal only counts for its own site. Click it: the card asks for the dates.
 
-**Optional: one offer from two sites**
+**Optional: a second search updates the offer**
 
-15. Reload the whole page (`localhost:3000`), which clears the offer. Open **StayBook** and click **Search**. You now have 15 seconds for the next step.
-16. Press Back twice, open **Agodo**, click **Clear dates**, then **Search**. When the 15 seconds from step 15 are over, you should see one popup, "Hotels in São Paulo". Its card has the dates from the StayBook search.
+18. Reload the whole page (`localhost:3000`), which clears everything. Click **Agodo**, then **Search**. You now have 15 seconds for the next step.
+19. Change the city to `Lisbon`, click **Clear dates**, then **Search**. When the 15 seconds from step 18 are over, you should see the popup "Hotels in Lisbon". Its card has the dates from the first search.
 
 **What StayFinder can send us**, all in the admin tab
 
-17. **The same notification again.** Under **Sent notifications**, find the row of the StayBook order (`amount: 412.50`) and click **Re-send**. You should see "Accepted (200)" at the top. The booking now says "Received 2 times", and there is still only one booking for that order.
-18. **A conflict.** On the same row, click **Copy to form**. Change the amount to `999.00` and click **Send**. You should see "Accepted (200)". The booking keeps 412.50 and is tagged "Conflict", with the text `Later received amount "999.00", kept "412.50"`.
-19. **A wrong signature.** In the form, set **Signature** to "Typed by hand" and click **Send**. You should see "Refused (403): Wrong signature". The bookings don't change.
-20. **An unknown click.** Reload the admin page, which resets the form, and click **Send**. You should see a new booking, TEST-1, tagged "Not linked".
+20. **The same notification again.** Under **Sent notifications**, find the row of the StayBook order (`amount: 412.50`) and click **Re-send**. You should see "Accepted (200)" at the top. The booking now says "Received 2 times", and there is still only one booking for that order.
+21. **A conflict.** On the same row, click **Copy to form**. Change the amount to `999.00` and click **Send**. You should see "Accepted (200)". The booking keeps 412.50 and is tagged "Conflict", with the text `Later received amount "999.00", kept "412.50"`.
+22. **A wrong signature.** In the form, set **Signature** to "Typed by hand" and click **Send**. You should see "Refused (403): Wrong signature". The bookings don't change.
+23. **An unknown click.** Reload the admin page, which resets the form, and click **Send**. You should see a new booking, TEST-1, tagged "Not linked".
 
 **Change the offer without a restart**
 
-21. In `config/offers.yaml`, change `button: "Compare on StayFinder"` to `button: "See hotels"` and save. Wait 10 seconds. In the main tab, click an example. The new card's button says "See hotels".
-22. In the same file, under `sites:`, change `enabled: true` to `enabled: false` and save. Wait 70 seconds, then reload the whole main page, so that no earlier offer or dismissal is in the way. Open StayBook, click **Search** and wait 15 seconds. No popup appears.
-23. Undo your two edits (with git: `git checkout config/offers.yaml`).
+24. In `config/offers.yaml`, change `button: "Compare on StayFinder"` to `button: "See hotels"` and save. Wait 10 seconds. In the main tab, click an example. The new card's button says "See hotels".
+25. In the same file, under `sites:`, change `enabled: true` to `enabled: false` and save. Wait 70 seconds, then reload the whole main page, so that no earlier dismissal is in the way. Open StayBook, click **Search** and wait 15 seconds. No popup appears.
+26. Undo your two edits (with git: `git checkout config/offers.yaml`).
 
 **Good to know**
 
 - The server applies a config edit within about 10 seconds. The browser keeps its own list of sites for a minute, so a change to the sites can take about 70 seconds. An invalid edit is logged and the last good rules stay in use.
-- A user sees an offer at most 20 times a day (`max_per_user_per_day`). Every popup that appears counts, even if it isn't opened, and so does every card in the chat.
-- Reloading the main page creates a new user. It resets that limit and clears a running timer, the popup and a dismissal.
+- A user sees an offer at most 20 times a day (`max_per_user_per_day`). Every popup counts, even if it isn't opened, and so does every card in the chat. Each visit to a site can use one. If you leave just as the timer ends, the offer can count without being seen.
+- Reloading the main page creates a new user. It resets that limit and clears a running timer, the popup and the dismissals. The mock browser's own reload button clears nothing.
 - The 15 seconds are `gather_info_seconds` in `config/offers.yaml`, set for each site.
 
 ## From offer to recorded booking
@@ -96,13 +99,14 @@ sequenceDiagram
     else On a website
         User->>Browser: Searches on a listed site
         Browser->>Browser: Check the domain and the must_have details, start the timer
-        User->>Browser: May search again, also on other listed sites
+        User->>Browser: May search again on the same site
         Browser->>Browser: Keep the latest value of each detail
-        Browser->>Server: When the timer ends: first site's domain and the details
+        Note over User,Browser: Leaving the site cancels everything
+        Browser->>Server: When the timer ends: the site's domain and the details
     end
     Server->>Server: Check the current rules
     Server->>DB: Check limits, save the offer as shown
-    Server-->>Browser: Offer card, shown wherever the user is
+    Server-->>Browser: Offer card, shown in the chat or on that site
     User->>Server: Clicks the card: GET /go/{shown_id} (new tab)
     Server->>DB: Save the click with a random ID
     Server-->>User: 302 to StayFinder, subid = click ID
@@ -117,7 +121,7 @@ sequenceDiagram
 
 ### How a site is matched
 
-A listed site isn't enough: on its home page we don't know yet what the user wants. So a search starts a timer, we collect details while it runs, and one offer appears when it ends. It belongs to the user, not to the page, so it appears wherever they are.
+A listed site isn't enough: on its home page we don't know yet what the user wants. So a search starts a timer, we collect details while it runs, and one offer appears on that site when it ends. It works like an ad on the site.
 
 **Starting the timer.** Each time the address changes, the browser checks it. For example, on `https://www.staybook.example/search?city=Rome&from=2027-01-11&to=2027-01-14&guests=2`:
 
@@ -126,13 +130,15 @@ A listed site isn't enough: on its home page we don't know yet what the user wan
 
 If both are true, the timer runs for that site's `gather_info_seconds`. If several offers fit, the one with the highest `priority` gets the timer.
 
-**While it runs.** Every search on any site listed for the same offer updates the details, and the latest value of each one wins. If the user searches for Rome with dates on StayBook, then for Paris without dates on Agodo, the offer is for Paris with the earlier dates. The user can change them in the card. Leaving the site doesn't stop the timer.
+**While it runs.** Every search on the same site updates the details, and the latest value of each one wins. If the user searches for Rome with dates, then for Paris without dates, the offer is for Paris with the earlier dates. The user can change them in the card.
 
-**When it ends.** The browser asks our server once. The browser's rules can be old by then, so the server checks the offer, the domain and the `must_have` details against its own, and drops unusable values, such as a past date. Then it checks the share of users and the daily limit. Only an offer that passes is saved as shown, credited to the site that started the timer. The card asks for any details that are still missing.
+**When it ends.** The browser asks our server once. The browser's rules can be old by then, so the server checks the offer, the domain and the `must_have` details against its own, and drops unusable values, such as a past date. Then it checks the share of users and the daily limit. Only an offer that passes is saved as shown, credited to that site. The popup appears on whatever page of the site is open, and its card asks for any details that are still missing.
 
-**One at a time.** While a timer runs or a popup is visible, no other timer starts. After the user dismisses the popup, or if the server refuses or can't be reached, only a search on a different listed site starts a new timer. Otherwise the same site would keep bringing the offer back.
+**One offer per visit.** A visit lasts until the address is no longer on that site or its subdomains. A visible offer doesn't change when the user searches again. If the server refuses or can't be reached, nothing more is asked during that visit.
 
-**Privacy.** Our server never receives the user's browsing history. If no timer starts, it isn't told about the visit. Otherwise it gets the user ID, the domain where the timer started and the collected trip details, but never a full address.
+**Leaving.** Going to another site or the new tab page removes the timer, the details and the popup at once. An answer that arrives later is ignored. Coming back starts from zero. Only a dismissal is remembered: that site then stays quiet until the real page is reloaded.
+
+**Privacy.** Our server never receives the user's browsing history. If no timer starts, it isn't told about the visit. Otherwise it gets the user ID, the site's listed domain and the collected trip details, but never a full address.
 
 ## Architecture
 
@@ -211,8 +217,8 @@ Thin arrows are requests from the browser, thick arrows go from server to server
 | Offers are general, with one code module per partner | Links, signatures and rules differ per partner. A new site needs only config | Hardcoding StayFinder, or a full rules engine |
 | Sites are matched in the browser, by full domain | Keeps browsing history private | Matching on the server, or searching for a site's name anywhere in the URL |
 | A search with the `must_have` details starts a timer, and one offer appears when it ends | It collects more details and asks the server once, instead of a new offer for every search | An offer for each search, which is how it worked before. Showing it as soon as every detail is known: faster, but leaves no time to refine the search |
-| The website offer belongs to the user, not to the page | They may have moved on when the timer ends, and still want a hotel | Showing it only on the site that was searched |
-| After a dismissal, only a different listed site can start a new timer | The same site shouldn't bring back an offer the user closed | Starting again on the next search |
+| The website offer belongs to one visit to one site, and leaving wipes it | It appears where it's relevant, never mixes details from two sites, and it's clear which site gets the credit | An offer that follows the user across sites, which is how it worked before |
+| A dismissed site stays quiet until the page is reloaded | Otherwise leaving and coming back would bring back an offer the user closed | Forgetting the dismissal with the rest of the visit |
 | Chat matches listed sentences | Stands in for an AI's structured answer, which the brief doesn't require | Reading cities and dates from any text |
 | Missing details are asked for in the card | StayFinder needs all of them, and guesses are often wrong | Default values, or no offer |
 | React with Mantine for the pages | The open site, popup, collapsible chat and conversation are state that several parts share | Plain TypeScript, where we started: the mock browser outgrew it |
@@ -246,5 +252,5 @@ To run the checks yourself: `make smoke` tests the container (needs Docker and `
 **Assumed:**
 
 - Each site's addresses stay stable and hold at least the `must_have` details as URL parameters, like `?city=Rome`. If a listed site puts the city in the path, like `/rome/2027-01-11`, no timer starts.
-- An offer that comes a little later is still useful. We use 15 seconds for the demo. A longer real value, such as a minute, collects more, but some offers will then come after the user has already booked elsewhere. The alternative was to show the offer as soon as every detail is known.
+- Users stay on a site long enough for the timer. **A user who compares sites and leaves before it ends gets no offer, although they may want one most.** We use 15 seconds for the demo. A longer real value, such as a minute, collects more details but loses more of these users.
 - Each site sells one kind of product. If several offers fit the same search, priority decides, not the product.
