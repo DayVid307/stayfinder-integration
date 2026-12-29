@@ -93,7 +93,7 @@ This records each decision made so far for the home assignment, why it was made,
 **A search starts a timer, and one offer appears on that site when it ends.** The timer starts when a listed site's address has the details the offer lists as `must_have`. For StayFinder that is the city. Until it ends, each search on the same site updates the details. The offer appears on any page of that site, and leaving the site wipes the timer, the details and the offer.
 
 - Why: it works like an ad on the site, so it appears where it is relevant. Details from two sites are never mixed, and the site that gets the credit is always clear. Waiting collects more details, avoids a new offer on every search, and asks the backend only once.
-- Each vendor sets its own `gather_info_seconds`. We ship 15 seconds so that the reviewer doesn't wait. A longer value collects more, but more users leave before it ends.
+- Each vendor sets its own `gather_info_seconds`. The timer stands in for a session on the site, in which the user refines their search. We ship 5 seconds so that the reviewer doesn't wait. A longer value collects more, but more users leave before it ends.
 - Dates and adults are optional, and the card asks for them. The latest value of each detail wins, so Paris may appear with the dates of an earlier Rome search. The user can edit them in the card.
 - One offer per visit. If two offers match, the higher priority gets the timer. A visible offer doesn't change when the user searches again.
 - A dismissal is remembered for that site until the page is reloaded. Otherwise leaving and coming back would bring the offer back.

@@ -106,7 +106,7 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 - **A dismissed site stays quiet** for every offer until the real page is reloaded, also after leaving and coming back. Other listed sites aren't affected. This is the only thing that leaving doesn't wipe.
 - **Reloading the real page** clears everything, including dismissals. The mock browser's own reload button stays on the same site, so it wipes nothing. Opening StayFinder in its own tab isn't leaving. Chat offers are separate.
 - **Address changes are handled in order,** so a search made while the rules are still loading isn't lost.
-- **`gather_info_seconds`** (per vendor in the offers file) is a whole number from 1 to 3600. The upper limit catches milliseconds entered by mistake. The shipped file uses 15, so a reviewer doesn't wait long.
+- **`gather_info_seconds`** (per vendor in the offers file) is a whole number from 1 to 3600. The upper limit catches milliseconds entered by mistake. The shipped file uses 5, so a reviewer doesn't wait long.
 - **Searching again with nothing changed** adds no history entry.
 - **If the site rules can't be fetched,** that address change starts no timer. The next one tries again.
 - **On a site, the card starts as a small popup** drawn by the browser window over the page. Clicking it opens the card. Closing the card shrinks it back to the popup. The popup has its own dismiss button, with a different icon, and stays with the same details until it is dismissed or the user leaves the site, including after a click to the partner. The backend records the offer as shown when it returns the card, so opening the popup sends nothing.
