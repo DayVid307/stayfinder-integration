@@ -56,7 +56,7 @@ Request logs contain only method, path and status. Query strings carry signature
 | `GET /healthz` | 200 when ready |
 | `GET /api/chat/suggestions` | `{sentences: string[]}` from enabled chat offers |
 | `POST /api/chat` | `{user_id, conversation_id, message}` → `{reply, offer: Card or null}` |
-| `GET /api/site-rules` | `{offers: [{offer_id, priority, must_have, vendors: [{domain, fields}]}]}`, enabled site offers only |
+| `GET /api/site-rules` | `{offers: [{offer_id, priority, must_have, vendors: [{domain, gather_info_seconds, fields}]}]}`, enabled site offers only |
 | `POST /api/offers/site` | `{user_id, conversation_id, offer_id, domain, details}` → `{offer: Card or null}` |
 | `GET /go/{shown_id}?<detail>=<value>` | Validates, saves a click, replies 302 to the partner |
 | `GET /partners/{partner}/notification` | Receives booking notifications |
@@ -85,24 +85,30 @@ Size limits, in characters: `user_id` and `conversation_id` 1 to 128, `message` 
 
 **Detail values are always strings**, in the API, the code and the stored JSON: dates as `YYYY-MM-DD`, numbers as `"2"`.
 
-**User and conversation IDs.** The page makes both on every load, and the chat and the sites share the user ID. On a site, each new round of asking for an offer gets its own conversation ID, because no chat is involved.
+**User and conversation IDs.** The page makes both on every load, and the chat and the sites share the user ID. A site offer gets its own conversation ID when its timer ends, because no chat is involved.
 
 ## Offer behavior
 
 - **Chat matching** ignores case, surrounding spaces and repeated spaces. It sits behind one function, so an AI can replace it.
 - **Domain matching:** the host equals the listed domain or is a subdomain of it. `notstaybook.example` does not match `staybook.example`. This rule runs in the browser only.
 - **Site privacy:** the browser sends the matched domain and mapped details, never the full address. `domain` is the listed domain exactly as `/api/site-rules` gave it, not the page's host. The backend checks it again against the current rules, and replies with no offer if anything no longer matches.
-- **Several matches:** the highest `priority` that passes its limits wins. In chat the backend picks it. On sites the browser asks for its matches one at a time, in priority order, until it gets a card.
+- **Several matches:** the highest `priority` that passes its limits wins. In chat the backend picks it. On sites the highest `priority` match gets the timer. If the backend refuses that offer, no other is tried.
 - **One match per offer on sites:** if two of an offer's listed domains fit the address, the first one listed is used.
-- **Missing site details:** a URL parameter that is absent, empty or repeated is left out. If the detail is listed in the offer's `must_have`, the offer doesn't match. Otherwise the card asks for it.
-- **`must_have`** (`show_on.sites.must_have` in the offers file) lists the details an address needs before the offer appears on a site. For StayFinder it is `[dest]`. It must name at least one detail, and every listed vendor must map each of them to a URL parameter. Otherwise the file is invalid. It is separate from a detail's `required`, which is about the click, and doesn't apply to chat.
+- **Missing site details:** a URL parameter that is absent, empty or repeated is left out. If the detail is listed in the offer's `must_have`, that address can't start the timer. Other details still missing when the timer ends are asked for in the card.
+- **`must_have`** (`show_on.sites.must_have` in the offers file) lists the details an address needs to start the offer's timer. For StayFinder it is `[dest]`. It must name at least one detail, and every listed vendor must map each of them to a URL parameter. Otherwise the file is invalid. It is separate from a detail's `required`, which is about the click, and doesn't apply to chat.
 - **`must_have` is checked twice:** in the browser before any offer request, and again in the backend after unusable values are dropped. If one is missing there, the reply is no offer and nothing is recorded as shown.
-- **When a site's offer is asked for:** on every address change the browser works out its matches again. It asks the backend only if they differ from the last ones in offer, domain or mapped details. Otherwise it keeps the current popup, or the current "no offer". Reloading, or returning after an address with no match, asks again.
-- **Searching again with nothing changed** adds no history entry and keeps the popup.
-- **If the site rules can't be fetched,** the popup for the same search stays, and a different search gets no offer.
-- **On a site, the card starts as a small popup** drawn by the browser window over the page. Clicking it opens the card, which can be closed again. The backend records the offer as shown when it returns the card, so opening the popup sends nothing.
-- **An address with no match**, such as a site's home page, removes the popup. An answer that arrives after the user has moved on is ignored.
-- **A failed offer request on a site** counts as "no offer" until the matches change or the user reloads. The vendor's page is never affected.
+- **The site offer timer.** A site offer isn't tied to the page the user is on. The browser gathers details for a while, then makes one offer:
+  - **Start:** an address change to a listed site whose address has the `must_have` details, while no timer is running and no site offer is visible. The timer runs for that vendor's `gather_info_seconds`, read once at the start.
+  - **While it runs:** every address change on any site listed for the same offer updates the details, keeping the latest value of each. A detail missing from the new address keeps its earlier value. Leaving the site doesn't stop the timer. Other offers are ignored.
+  - **End:** the browser asks the backend once, with the gathered details and the domain that started the timer. The popup appears over whatever page is open.
+  - **One at a time:** at any moment there is at most one timer or one visible site offer. Chat offers are separate.
+- **After an offer is dismissed, refused or fails,** a new timer starts only on a different listed domain, with its `must_have` details in the address. "Different" means not the last domain that gave details to the previous timer.
+- **Reloading the real page** clears the timer, the details and the offer. The mock browser's own reload button counts only as an address change.
+- **`gather_info_seconds`** (per vendor in the offers file) is a whole number of at least 1. The shipped file uses 15, so a reviewer doesn't wait long.
+- **Searching again with nothing changed** adds no history entry.
+- **If the site rules can't be fetched,** that address change is ignored. A running timer and a visible offer stay.
+- **On a site, the card starts as a small popup** drawn by the browser window over the page. Clicking it opens the card. Closing the card shrinks it back to the popup. The popup has its own dismiss button, and stays with the same details until it is dismissed, including after a click to the partner. The backend records the offer as shown when it returns the card, so opening the popup sends nothing.
+- **A failed offer request** never affects the vendor's page.
 - **The browser keeps the site rules for 60 seconds** in `localStorage`. After an edit, the backend applies it within about 10 seconds, and the browser's own list catches up within about 70.
 - **`share_of_users`:** a stable hash of offer ID and user ID, so a user's answer doesn't change between requests.
 - **`max_per_user_per_day`** counts offers shown, across chat and sites, per UTC day.

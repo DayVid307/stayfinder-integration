@@ -17,7 +17,8 @@ Only the coordinator edits this file. Statuses: `todo`, `planning`, `building`, 
 | T12 React mock browser | T11 | done | [12](https://github.com/DayVid307/stayfinder-integration/pull/12) |
 | T13 React admin page | T12 | done | [13](https://github.com/DayVid307/stayfinder-integration/pull/13) |
 | T08 End-to-end check and README | all, including T09 to T13 | done | [14](https://github.com/DayVid307/stayfinder-integration/pull/14) |
-| T14 Site offers only after a search | T08 | ready to merge | [15](https://github.com/DayVid307/stayfinder-integration/pull/15) |
+| T14 Site offers only after a search | T08 | done | [15](https://github.com/DayVid307/stayfinder-integration/pull/15) |
+| T15 Site offers on a timer | T14 | todo | |
 
 T02, T03 and T04 can run at the same time. So can T05 and T07.
 
@@ -180,3 +181,25 @@ Done when:
 - an offers file is rejected if `must_have` names an unknown detail, or one that a listed site doesn't map to a URL parameter
 - the end-to-end test covers a search with only a city, and still books from both sites
 - the README matches the new behavior: the walkthrough, "How a site is matched", the sequence diagram, the decisions table and the assumptions. The changed walkthrough steps were followed in a browser
+
+## T15 Site offers on a timer
+
+A site offer stops belonging to the page the user is on. A search starts a timer, details are gathered until it ends, and one offer then appears wherever the user is. Decided by David after T14. The full rules are in `architecture.md`, "The site offer timer".
+
+**Config:** each vendor gets `gather_info_seconds`, 15 in the shipped file.
+
+**Stays from T14:** `must_have` and its backend check, the home pages, the search form and the address history. Most of `use-site-offer.ts` is replaced.
+
+Done when:
+- a home page starts no timer. A search with a city starts one, and the backend isn't asked until it ends
+- the popup appears when the timer ends, also on the new tab page and on other sites
+- Rome on StayBook, then Paris with dates on Agodo within the time, gives one offer for Paris with those dates, credited to StayBook
+- a later search without dates keeps the earlier dates
+- no second timer starts while one is running, while the backend is answering, or while a site offer is visible
+- the popup can be dismissed with the keyboard and the mouse. Closing the card only shrinks it back to the popup
+- after a dismissal, a refusal or a failed request, the same site starts nothing, and a search on a different listed site starts a new timer
+- reloading the real page clears everything. The mock browser's reload button doesn't
+- an offers file with a missing, zero or non-numeric `gather_info_seconds` is rejected
+- the tests use a fake clock, so they don't wait
+- chat offers behave as before
+- the README matches: the walkthrough with its waiting time, "How a site is matched", the sequence diagram, the decisions table, the daily limit note and the assumptions. The changed walkthrough steps were followed in a browser

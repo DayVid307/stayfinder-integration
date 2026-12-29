@@ -6,7 +6,7 @@ This records each decision made so far for the home assignment, why it was made,
 
 ## The flow in short
 
-1. The user types in the chat panel or searches on a vendor’s site. An offer appears.
+1. The user types in the chat panel or searches on a vendor’s site. In chat the offer appears at once. After a search it appears when a short timer ends.
 2. The user clicks it. Our backend saves the click with a random ID and redirects to StayFinder with that ID as `subid`.
 3. The user books. StayFinder’s server calls our backend with the same `subid`, and we link the booking to the click.
 
@@ -90,12 +90,17 @@ This records each decision made so far for the home assignment, why it was made,
 - Two mock vendors, StayBook and Agodo, both listed. Their URLs use different names for the same details, which shows the mapping.
 - An unlisted third site, TripNest, was dropped: two examples are enough. Automated tests cover sites that aren't listed, and removing a vendor from the config shows it live.
 
-**A site's offer appears only after a search.** The address must contain the details the offer lists as `must_have`. For StayFinder that is the city. Dates and adults are optional, and the card asks for them.
+**A search starts a timer, and one offer appears when it ends.** The timer starts when a listed site's address has the details the offer lists as `must_have`. For StayFinder that is the city. Until it ends, each search on any site listed for the offer updates the details. Then the offer appears wherever the user is.
 
-- Why: a listed domain alone would show an offer on the site's home page, before we know what the user wants. The brief asks for the right moment.
-- A new offer is requested only when the site or a mapped detail changes, so sorting results or opening page 2 doesn't use up the daily limit.
-- Rejected: the domain alone, which is how it worked first. Requiring every detail, which loses users who search without dates.
-- Assumption for the README: one product per site. If several offers fit, priority decides. Telling products apart would also need checks on parameter values.
+- Why: the offer belongs to the user, not to one page. Waiting collects more details, avoids a new offer on every search, and asks the backend only once.
+- Each vendor sets its own `gather_info_seconds`. We ship 15 seconds so that the reviewer doesn't wait. A real value would be longer, such as a minute.
+- Dates and adults are optional, and the card asks for them. The latest value of each detail wins, so Paris may appear with the dates of an earlier Rome search. The user can edit them in the card.
+- Only one timer or site offer at a time. If two offers match, the higher priority gets the timer.
+- After a dismissal or refusal, only a search on a different listed site starts a new timer, so the same site doesn't bring the offer back.
+- Cost: the offer may come after the user has booked elsewhere. With one listed site, a dismissal means no more site offers until the page is reloaded.
+- Replaced: an offer for the current address, asked for again whenever the search changed. Before that, the domain alone, which showed offers on a home page.
+- Rejected: starting the timer on the home page, because it could end with nothing to offer. Requiring every detail, which loses users who search without dates. Showing the offer as soon as every detail is known, which is faster but gives the user no time to refine the search.
+- Assumption for the README: one product per site. Telling products apart would also need checks on parameter values.
 - The sample sites open on a home page with a clean address, and their search form changes it.
 
 **Matching happens in the browser.** Our backend is called only after a match.
