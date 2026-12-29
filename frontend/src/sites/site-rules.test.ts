@@ -3,7 +3,7 @@ import { getSiteRules, type SiteRule } from "../shared/api";
 import { currentSiteRules, SITE_RULES_MAX_AGE_MS } from "./site-rules";
 
 vi.mock("../shared/api");
-const rule = (offer_id: string): SiteRule => ({ offer_id, priority: 1, vendors: [] });
+const rule = (offer_id: string): SiteRule => ({ offer_id, priority: 1, must_have: [], vendors: [] });
 const OLD = [rule("old")];
 const NEW = [rule("new")];
 const START = new Date("2027-01-08T12:00:00Z").getTime();
@@ -45,6 +45,13 @@ test.each(["not JSON", "null", "{}", "[]", `{"savedAt":${START}}`, `{"savedAt":"
     expect(await currentSiteRules()).toEqual(NEW);
   },
 );
+
+test("a list saved before must_have existed is not used", async () => {
+  const old = [{ offer_id: "old", priority: 1, vendors: [] }];
+  localStorage.setItem("site_rules", JSON.stringify({ savedAt: START, rules: old }));
+  await currentSiteRules();
+  expect(getSiteRules).toHaveBeenCalledTimes(1);
+});
 
 test("a failed fetch is passed on, even with an expired list", async () => {
   await currentSiteRules();

@@ -1,28 +1,20 @@
-import { type Card, requestSiteOffer } from "../shared/api";
+import { type Card, requestSiteOffer, type SiteMatch } from "../shared/api";
 import { newId } from "../shared/ids";
-import { findMatches } from "./site-matching";
-import { currentSiteRules } from "./site-rules";
 
 /**
- * Asks for an offer that fits the address, or returns null. Every card returned counts as
- * shown, so this stops asking once `hasLeft` says the user is no longer on the site.
- * A problem here must never break the page itself.
+ * Asks for each match in turn until one gives an offer. Every card returned counts as shown,
+ * so this stops asking once `isOutdated` says the user has moved on.
  */
-export async function findSiteOffer(
-  address: string,
+export async function requestFirstOffer(
+  matches: SiteMatch[],
   userId: string,
-  hasLeft: () => boolean,
+  isOutdated: () => boolean,
 ): Promise<Card | null> {
-  try {
-    const matches = findMatches(address, await currentSiteRules());
-    const conversationId = newId();
-    for (const match of matches) {
-      if (hasLeft()) return null;
-      const card = await requestSiteOffer(userId, conversationId, match);
-      if (card) return card;
-    }
-  } catch (error) {
-    console.warn("No offer shown:", error);
+  const conversationId = newId(); // no chat is involved, so each round of asking gets its own
+  for (const match of matches) {
+    if (isOutdated()) return null;
+    const card = await requestSiteOffer(userId, conversationId, match);
+    if (card) return card;
   }
   return null;
 }
