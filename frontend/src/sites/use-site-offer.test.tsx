@@ -216,6 +216,17 @@ test("another listed site has its own timer and gets its own credit", async () =
   expect(second.conversation_id).not.toBe(first.conversation_id);
 });
 
+test("a subdomain that is also listed is still part of the parent's visit", async () => {
+  const hotels = RULES.offers[0]!;
+  const uk = { domain: "uk.staybook.example", gather_info_seconds: 60, fields: { dest: "town" } };
+  const user = start();
+  await user.goTo(ROME);
+  await rulesRequests[0]!({ offers: [{ ...hotels, vendors: [uk, ...hotels.vendors] }] });
+  await user.goTo("https://uk.staybook.example/search?city=Leeds&town=York");
+  await waitSeconds(STAYBOOK_SECONDS);
+  expect(offerRequests[0]!.body).toMatchObject({ domain: "staybook.example", details: { dest: "Leeds" } });
+});
+
 test("an answer that arrives after leaving shows nothing, also in a new visit to the same site", async () => {
   const user = await startAsking();
   await user.goTo(NEW_TAB);
