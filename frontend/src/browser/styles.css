@@ -157,6 +157,10 @@
   border-radius: 0 var(--mantine-radius-md) var(--mantine-radius-md) 0;
 }
 
+.offer-open svg {
+  flex-shrink: 0;
+}
+
 .offer-open span {
   overflow: hidden;
   text-overflow: ellipsis;

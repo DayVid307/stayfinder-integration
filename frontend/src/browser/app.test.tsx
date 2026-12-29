@@ -152,7 +152,7 @@ test("the card is hidden until the popup is clicked, and typed details survive c
   expect(link()?.getAttribute("href")).toBe("/go/shown-Shoes?brand=Acme+shoes");
 });
 
-test.each(["mouse", "keyboard"])("the popup is dismissed with the %s, whether or not the card is open", async (how) => {
+test.each(["mouse", "keyboard"])("the popup is dismissed with the %s", async (how) => {
   const { user, click, getOffer } = openApp();
   const popupButton = await getOffer();
   if (how === "mouse") {
