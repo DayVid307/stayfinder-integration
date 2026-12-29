@@ -61,13 +61,14 @@ class SiteOfferResponse(BaseModel):
 
 class VendorRule(BaseModel):
     domain: str
+    gather_info_seconds: int
     fields: dict[str, str]  # our detail name to the vendor's URL parameter
 
 
 class SiteRule(BaseModel):
     offer_id: str
     priority: int
-    must_have: list[str]  # details an address needs before the offer appears
+    must_have: list[str]  # details an address needs to start the timer
     vendors: list[VendorRule]
 
 
@@ -110,7 +111,11 @@ async def site_rules(services: ServicesDep) -> SiteRulesResponse:
                 priority=offer.priority,
                 must_have=offer.show_on.sites.must_have,
                 vendors=[
-                    VendorRule(domain=vendor.domain, fields=vendor.fields)
+                    VendorRule(
+                        domain=vendor.domain,
+                        gather_info_seconds=vendor.gather_info_seconds,
+                        fields=vendor.fields,
+                    )
                     for vendor in offer.show_on.sites.vendors
                 ],
             )

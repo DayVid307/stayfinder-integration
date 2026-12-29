@@ -1,59 +1,90 @@
-import { useRef, useState } from "react";
-import type { Card, SiteMatch, SiteRule } from "../shared/api";
-import { findMatches } from "./site-matching";
-import { requestFirstOffer } from "./site-offer";
+import { useEffect, useRef, useState } from "react";
+import { type Card, requestSiteOffer } from "../shared/api";
+import { newId } from "../shared/ids";
+import { addDetails, type PendingOffer, startPendingOffer } from "./pending-offer";
 import { currentSiteRules } from "./site-rules";
 
+/** There is only one of these per user, so there is never a second timer or a second offer. */
+type State =
+  // No timer and no offer. A search can start a timer, except on the blocked domain: the last
+  // one used for the previous offer, so that the same site doesn't bring it back.
+  | { phase: "ready"; blockedDomain: string | null }
+  // The timer is running, and searches add details.
+  | { phase: "collecting"; pending: PendingOffer }
+  // The timer has ended. We are waiting for the server's answer, or the offer is visible.
+  | { phase: "offering"; pending: PendingOffer };
+
 /**
- * The offer for the address the user is on. Call `checkAddress` on every address change.
- *
- * Every offer shown counts towards the user's daily limit, so it asks for one only when the
- * matches change. Sorting the results or opening page 2 doesn't change them.
- * Call it from clicks, not from an effect, because React may run an effect twice.
+ * The website offer for this user, wherever they are in the browser. Call `checkAddress` on
+ * every address change. A search on a listed site starts a timer, and `card` is set after it.
  */
 export function useSiteOffer(userId: string) {
   const [card, setCard] = useState<Card | null>(null);
-  const latestCheck = useRef(0);
-  const lastRules = useRef<SiteRule[]>([]);
-  const lastMatches = useRef<SiteMatch[]>([]); // what `card` is the answer to, even if it is null
+  const state = useRef<State>({ phase: "ready", blockedDomain: null });
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastCheck = useRef<Promise<void>>(Promise.resolve());
+  const closed = useRef(false);
 
-  function replaceMatches(matches: SiteMatch[]): void {
-    lastMatches.current = matches;
+  useEffect(() => {
+    closed.current = false; // React's StrictMode runs the cleanup once and then continues
+    return () => {
+      closed.current = true;
+      clearTimeout(timer.current);
+    };
+  }, []);
+
+  /**
+   * Each check waits for the one before it, because getting the rules can take a moment. So no
+   * search is lost or handled in the wrong order. The rules request gives up after 10 seconds.
+   */
+  function checkAddress(address: string): void {
+    lastCheck.current = lastCheck.current
+      .then(() => handleAddress(address))
+      .catch((error) => console.warn("No site rules, so this address is ignored:", error));
+  }
+
+  async function handleAddress(address: string): Promise<void> {
+    const now = state.current;
+    if (now.phase === "offering") return;
+    if (now.phase === "collecting") {
+      // Uses the rules the timer started with, so there is nothing to wait for.
+      state.current = { phase: "collecting", pending: addDetails(now.pending, address) };
+      return;
+    }
+
+    const rules = await currentSiteRules();
+    const pending = startPendingOffer(address, rules, now.blockedDomain);
+    if (!pending || closed.current) return;
+    state.current = { phase: "collecting", pending };
+    timer.current = setTimeout(askForOffer, pending.seconds * 1000);
+  }
+
+  /** Runs once, when the timer ends. */
+  async function askForOffer(): Promise<void> {
+    if (state.current.phase !== "collecting") return;
+    const { pending } = state.current;
+    state.current = { phase: "offering", pending };
+    try {
+      const newCard = await requestSiteOffer(
+        userId,
+        newId(), // the conversation ID: no chat is involved, so every website offer gets its own
+        { offer_id: pending.rule.offer_id, domain: pending.startDomain, details: pending.details },
+      );
+      if (newCard) setCard(newCard);
+      else finishOffer();
+    } catch (error) {
+      // A problem with our offer must never break the site's page.
+      console.warn("No website offer:", error);
+      finishOffer();
+    }
+  }
+
+  /** After a dismissal, a refusal or a failed request. */
+  function finishOffer(): void {
+    if (state.current.phase !== "offering") return;
+    state.current = { phase: "ready", blockedDomain: state.current.pending.lastDomain };
     setCard(null);
   }
 
-  async function checkAddress(address: string, reloading = false): Promise<void> {
-    latestCheck.current += 1;
-    const thisCheck = latestCheck.current;
-
-    // Getting the current rules can take a moment. The old popup shouldn't stay on the new
-    // page until then, so compare with the rules we already have first.
-    if (reloading || !isSame(findMatches(address, lastRules.current), lastMatches.current)) {
-      replaceMatches([]);
-    }
-
-    try {
-      const rules = await currentSiteRules();
-      if (latestCheck.current !== thisCheck) return; // the user has moved on, and that check decides
-      lastRules.current = rules;
-
-      const matches = findMatches(address, rules);
-      if (isSame(matches, lastMatches.current)) return; // keep the popup, or the "no offer"
-      replaceMatches(matches);
-
-      // Compares the list itself, not the address: an answer is still good after sorting.
-      const isOutdated = () => lastMatches.current !== matches;
-      const newCard = await requestFirstOffer(matches, userId, isOutdated);
-      if (!isOutdated()) setCard(newCard);
-    } catch (error) {
-      // A problem with our offer must never break the site's page.
-      console.warn("No new offer:", error);
-    }
-  }
-
-  return { card, checkAddress };
-}
-
-function isSame(a: SiteMatch[], b: SiteMatch[]): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return { card, checkAddress, dismiss: finishOffer };
 }

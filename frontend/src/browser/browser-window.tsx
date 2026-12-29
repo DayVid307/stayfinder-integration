@@ -28,25 +28,30 @@ export function BrowserWindow({ userId, assistantOpen, onToggleAssistant }: Prop
   const [today] = useState(() => new Date());
   const [addresses, setAddresses] = useState([NEW_TAB]); // the tab's history, oldest first
   const [position, setPosition] = useState(0); // where in the history the user is
-  const { card, checkAddress } = useSiteOffer(userId);
+  const { card, checkAddress, dismiss } = useSiteOffer(userId);
   const pageArea = useRef<HTMLElement>(null);
 
   const address = addresses[position] ?? NEW_TAB;
   const site = siteAt(address);
 
   /** Every way to change the page or load it again ends here. */
-  function show(newAddresses: string[], newPosition: number, reloading = false): void {
+  function show(newAddresses: string[], newPosition: number): void {
     setAddresses(newAddresses);
     setPosition(newPosition);
     pageArea.current?.focus(); // the clicked button may disappear or become disabled
     pageArea.current?.scrollTo(0, 0);
-    void checkAddress(newAddresses[newPosition] ?? NEW_TAB, reloading);
+    checkAddress(newAddresses[newPosition] ?? NEW_TAB);
   }
 
   /** Opening an address drops the pages that "forward" led to, as in a real browser. */
   function open(newAddress: string): void {
     if (newAddress === address) return; // the same search again
     show([...addresses.slice(0, position + 1), newAddress], position + 1);
+  }
+
+  function dismissOffer(): void {
+    dismiss();
+    pageArea.current?.focus(); // the clicked button disappears
   }
 
   return (
@@ -91,7 +96,7 @@ export function BrowserWindow({ userId, assistantOpen, onToggleAssistant }: Prop
           color="gray"
           aria-label="Reload"
           disabled={!site}
-          onClick={() => show(addresses, position, true)}
+          onClick={() => show(addresses, position)}
         >
           <IconReload size={18} />
         </ActionIcon>
@@ -120,7 +125,7 @@ export function BrowserWindow({ userId, assistantOpen, onToggleAssistant }: Prop
         <VisuallyHidden role="status">{card && `Offer from your browser: ${card.title}`}</VisuallyHidden>
         {card && (
           <div className="offer-anchor">
-            <OfferPopup key={card.shown_id} card={card} />
+            <OfferPopup key={card.shown_id} card={card} onDismiss={dismissOffer} />
           </div>
         )}
         <main ref={pageArea} className="page" aria-label={site?.name ?? "New tab"} tabIndex={-1}>

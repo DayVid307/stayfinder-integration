@@ -45,8 +45,12 @@ SHOE_OFFER: dict[str, Any] = {
             "enabled": True,
             "must_have": ["model"],
             "vendors": [
-                {"domain": "shoes.example", "fields": {"model": "m", "size": "s", "pickup": "p"}},
-                {"domain": "boots.example", "fields": {"model": "name"}},
+                {
+                    "domain": "shoes.example",
+                    "gather_info_seconds": 15,
+                    "fields": {"model": "m", "size": "s", "pickup": "p"},
+                },
+                {"domain": "boots.example", "gather_info_seconds": 60, "fields": {"model": "name"}},
             ],
         },
     },

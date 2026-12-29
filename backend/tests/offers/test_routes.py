@@ -144,8 +144,12 @@ def test_site_rules(shoe_client: TestClient) -> None:
                 "priority": 10,
                 "must_have": ["model"],
                 "vendors": [
-                    {"domain": "shoes.example", "fields": {"model": "m", "size": "s", "pickup": "p"}},
-                    {"domain": "boots.example", "fields": {"model": "name"}},
+                    {
+                        "domain": "shoes.example",
+                        "gather_info_seconds": 15,
+                        "fields": {"model": "m", "size": "s", "pickup": "p"},
+                    },
+                    {"domain": "boots.example", "gather_info_seconds": 60, "fields": {"model": "name"}},
                 ],
             }
         ]
@@ -158,6 +162,15 @@ def test_site_offer(shoe_client: TestClient, app_settings: Settings) -> None:
     assert values(card) == {"model": "Trail", "size": "42", "pickup": "2027-03-09"}
     [row] = shown_rows(app_settings)
     assert (row["surface"], row["vendor_domain"]) == ("site", "shoes.example")
+
+
+def test_details_from_another_listed_site_are_kept(shoe_client: TestClient, app_settings: Settings) -> None:
+    # Boots started the timer. Its own addresses have no size, so shoes.example gave that.
+    details = {"model": "Trail", "size": "42"}
+    body = {**SITE, "domain": "boots.example", "details": details}
+    card = shoe_client.post("/api/offers/site", json=body).json()["offer"]
+    assert values(card) == {**details, "pickup": None}
+    assert shown_rows(app_settings)[0]["vendor_domain"] == "boots.example"
 
 
 def test_unusable_site_details_are_asked_for_and_not_saved(
@@ -194,7 +207,7 @@ def test_site_offer_without_a_must_have_detail(
     assert shoe_client.post("/api/chat", json=CHAT).json()["offer"]
 
 
-def test_limits_apply_to_every_new_search(shoes: OffersFile, shoe_client: TestClient, timer: Timer) -> None:
+def test_limits_apply_to_every_site_offer(shoes: OffersFile, shoe_client: TestClient, timer: Timer) -> None:
     shoes.offer["limits"]["max_per_user_per_day"] = 1
     shoes.save()
     timer.seconds += 10
